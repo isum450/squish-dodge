@@ -1,0 +1,114 @@
+﻿[
+    {
+        "console":  {
+                        "entries":  [
+
+                                    ],
+                        "truncated":  false
+                    },
+        "metrics":  {
+                        "result":  "{\"url\":\"http://127.0.0.1:4174/\",\"width\":1214,\"height\":714,\"scrollWidth\":1199,\"overflow\":false,\"clipped\":0,\"canvas\":{\"x\":427.5,\"y\":82,\"width\":344,\"height\":432,\"top\":82,\"right\":771.5,\"bottom\":514,\"left\":427.5},\"gamepad\":\"none\"}",
+                        "origin":  "http://127.0.0.1:4174/"
+                    },
+        "page":  "index",
+        "size":  "desktop"
+    },
+    {
+        "console":  {
+                        "entries":  [
+
+                                    ],
+                        "truncated":  false
+                    },
+        "metrics":  {
+                        "result":  "{\"url\":\"http://127.0.0.1:4174/about.html\",\"width\":1214,\"height\":714,\"scrollWidth\":1199,\"overflow\":false,\"clipped\":0,\"gamepad\":null}",
+                        "origin":  "http://127.0.0.1:4174/about.html"
+                    },
+        "page":  "about",
+        "size":  "desktop"
+    },
+    {
+        "console":  {
+                        "entries":  [
+
+                                    ],
+                        "truncated":  false
+                    },
+        "metrics":  {
+                        "result":  "{\"url\":\"http://127.0.0.1:4174/privacy.html\",\"width\":1214,\"height\":714,\"scrollWidth\":1199,\"overflow\":false,\"clipped\":0,\"gamepad\":null}",
+                        "origin":  "http://127.0.0.1:4174/privacy.html"
+                    },
+        "page":  "privacy",
+        "size":  "desktop"
+    },
+    {
+        "console":  {
+                        "entries":  [
+
+                                    ],
+                        "truncated":  false
+                    },
+        "metrics":  {
+                        "result":  "{\"url\":\"http://127.0.0.1:4174/terms.html\",\"width\":1214,\"height\":714,\"scrollWidth\":1199,\"overflow\":false,\"clipped\":0,\"gamepad\":null}",
+                        "origin":  "http://127.0.0.1:4174/terms.html"
+                    },
+        "page":  "terms",
+        "size":  "desktop"
+    },
+    {
+        "console":  {
+                        "entries":  [
+
+                                    ],
+                        "truncated":  false
+                    },
+        "metrics":  {
+                        "result":  "{\"url\":\"http://127.0.0.1:4174/\",\"width\":390,\"height\":844,\"scrollWidth\":390,\"overflow\":false,\"clipped\":0,\"canvas\":{\"x\":26,\"y\":80,\"width\":338,\"height\":424.5,\"top\":80,\"right\":364,\"bottom\":504.5,\"left\":26},\"gamepad\":\"flex\"}",
+                        "origin":  "http://127.0.0.1:4174/"
+                    },
+        "page":  "index",
+        "size":  "mobile"
+    },
+    {
+        "console":  {
+                        "entries":  [
+
+                                    ],
+                        "truncated":  false
+                    },
+        "metrics":  {
+                        "result":  "{\"url\":\"http://127.0.0.1:4174/about.html\",\"width\":390,\"height\":844,\"scrollWidth\":390,\"overflow\":false,\"clipped\":0,\"gamepad\":null}",
+                        "origin":  "http://127.0.0.1:4174/about.html"
+                    },
+        "page":  "about",
+        "size":  "mobile"
+    },
+    {
+        "console":  {
+                        "entries":  [
+
+                                    ],
+                        "truncated":  false
+                    },
+        "metrics":  {
+                        "result":  "{\"url\":\"http://127.0.0.1:4174/privacy.html\",\"width\":390,\"height\":844,\"scrollWidth\":390,\"overflow\":false,\"clipped\":0,\"gamepad\":null}",
+                        "origin":  "http://127.0.0.1:4174/privacy.html"
+                    },
+        "page":  "privacy",
+        "size":  "mobile"
+    },
+    {
+        "console":  {
+                        "entries":  [
+
+                                    ],
+                        "truncated":  false
+                    },
+        "metrics":  {
+                        "result":  "{\"url\":\"http://127.0.0.1:4174/terms.html\",\"width\":390,\"height\":844,\"scrollWidth\":390,\"overflow\":false,\"clipped\":0,\"gamepad\":null}",
+                        "origin":  "http://127.0.0.1:4174/terms.html"
+                    },
+        "page":  "terms",
+        "size":  "mobile"
+    }
+]

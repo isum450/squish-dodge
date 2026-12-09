@@ -1,0 +1,36 @@
+:root { color-scheme: dark; }
+.static-page { margin: 0; padding: 32px 16px; color: #e9edff; background: #0f1226; font: 15px/1.9 'Galmuri11', 'Galmuri9', 'Courier New', monospace; }
+.static-page *, .static-content *, .site-footer * { box-sizing: border-box; }
+.static-content { width: min(100%, 820px); margin-inline: auto; line-height: 1.95; font-size: 14px; overflow-wrap: anywhere; }
+.game-guide { margin-top: max(80px, calc(100svh - 620px)); }
+.guide-heading { margin: 0 0 24px; }
+.guide-heading h1, .guide-heading h2 { font-size: clamp(24px, 5vw, 32px); color: #e9edff; line-height: 1.5; margin: 10px 0; }
+.guide-heading > p:last-child { color: #a7b5d0; }
+.kicker { color: #4ef58e; font-size: 11px; letter-spacing: 1px; }
+.content-card { background: #1c2438; border: 1px solid #3b4760; border-top: 2px solid #4ef58e; border-radius: 4px; padding: 24px 28px; margin: 0 0 20px; }
+.content-card h2 { color: #4ef58e; font-size: 19px; line-height: 1.6; margin: 0 0 16px; }
+.content-card h3 { color: #e9edff; font-size: 15px; margin: 20px 0 6px; }
+.content-card p { margin: 0 0 14px; color: #c4cee3; }
+.content-card p:last-child { margin-bottom: 0; }
+.content-card strong, .controls-list dt { color: #e9edff; }
+.static-content a, .site-footer a { color: #a7ffca; text-underline-offset: 4px; }
+.static-content a:hover, .site-footer a:hover { color: #ffe477; }
+.static-content a:focus-visible, .site-footer a:focus-visible { outline: 2px solid #ffe477; outline-offset: 5px; }
+.controls-list { display: grid; grid-template-columns: 150px 1fr; gap: 8px 12px; margin: 0 0 20px; }
+.controls-list dd { margin: 0; color: #c4cee3; }
+.obstacle-list, .changelog, .content-card ul { padding-left: 24px; color: #c4cee3; }
+.obstacle-list li::marker { color: #4ef58e; }
+.changelog li, .content-card ul li { margin-bottom: 10px; }
+.site-footer { width: min(100%, 820px); margin: 28px auto 0; padding: 24px 0 8px; border-top: 1px solid #3b4760; text-align: center; font: 11px/1.8 'Galmuri11', 'Courier New', monospace; color: #9aa8c3; }
+.site-footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 22px; }
+.site-footer p { margin: 20px 0 0; font-size: 10px; letter-spacing: 1px; }
+.back-link { display: inline-block; padding: 8px 12px; border: 1px solid #4ef58e; background: #1c2438; margin-bottom: 28px; text-decoration: none; }
+.effective-date { color: #a7b5d0; margin-bottom: 24px; }
+@media (max-width: 600px) {
+  .static-page { padding: 20px 12px; }
+  .content-card { padding: 20px 18px; }
+  .static-content { font-size: 13px; }
+  .controls-list { grid-template-columns: 1fr; gap: 2px; }
+  .controls-list dd { margin-bottom: 10px; }
+  .game-guide { margin-top: max(80px, calc(100svh - 620px)); }
+}

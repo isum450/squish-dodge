@@ -1,0 +1,608 @@
+[
+  {
+    "key": "bg",
+    "source": "Free/Background/Purple.png",
+    "file": "bg.png",
+    "bytes": 249,
+    "url": "./assets/pixel-adventure/bg.png",
+    "width": 64,
+    "height": 64,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 1,
+    "crops": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    ]
+  },
+  {
+    "key": "terrain",
+    "source": "Free/Terrain/Terrain (16x16).png",
+    "file": "terrain.png",
+    "bytes": 8792,
+    "url": "./assets/pixel-adventure/terrain.png",
+    "width": 352,
+    "height": 176,
+    "frameWidth": 352,
+    "frameHeight": 176,
+    "frames": 1,
+    "crops": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 176
+      }
+    ]
+  },
+  {
+    "key": "idle",
+    "source": "Free/Main Characters/Ninja Frog/Idle (32x32).png",
+    "file": "frog-idle.png",
+    "bytes": 1351,
+    "url": "./assets/pixel-adventure/frog-idle.png",
+    "width": 352,
+    "height": 32,
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "crops": [
+      {
+        "x": 4,
+        "y": 8,
+        "w": 23,
+        "h": 24
+      },
+      {
+        "x": 4,
+        "y": 8,
+        "w": 23,
+        "h": 24
+      },
+      {
+        "x": 4,
+        "y": 8,
+        "w": 23,
+        "h": 24
+      },
+      {
+        "x": 4,
+        "y": 7,
+        "w": 23,
+        "h": 25
+      },
+      {
+        "x": 4,
+        "y": 7,
+        "w": 23,
+        "h": 25
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "w": 23,
+        "h": 26
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "w": 23,
+        "h": 26
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "w": 23,
+        "h": 26
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "w": 23,
+        "h": 26
+      },
+      {
+        "x": 4,
+        "y": 7,
+        "w": 23,
+        "h": 25
+      },
+      {
+        "x": 4,
+        "y": 7,
+        "w": 23,
+        "h": 25
+      }
+    ]
+  },
+  {
+    "key": "run",
+    "source": "Free/Main Characters/Ninja Frog/Run (32x32).png",
+    "file": "frog-run.png",
+    "bytes": 2190,
+    "url": "./assets/pixel-adventure/frog-run.png",
+    "width": 384,
+    "height": 32,
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 12,
+    "crops": [
+      {
+        "x": 4,
+        "y": 5,
+        "w": 23,
+        "h": 24
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "w": 23,
+        "h": 24
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "w": 23,
+        "h": 24
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "w": 23,
+        "h": 24
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "w": 25,
+        "h": 24
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "w": 25,
+        "h": 24
+      },
+      {
+        "x": 4,
+        "y": 5,
+        "w": 24,
+        "h": 24
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "w": 24,
+        "h": 24
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "w": 24,
+        "h": 24
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "w": 24,
+        "h": 24
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "w": 25,
+        "h": 24
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "w": 25,
+        "h": 24
+      }
+    ]
+  },
+  {
+    "key": "jump",
+    "source": "Free/Main Characters/Ninja Frog/Jump (32x32).png",
+    "file": "frog-jump.png",
+    "bytes": 761,
+    "url": "./assets/pixel-adventure/frog-jump.png",
+    "width": 32,
+    "height": 32,
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 1,
+    "crops": [
+      {
+        "x": 4,
+        "y": 4,
+        "w": 23,
+        "h": 28
+      }
+    ]
+  },
+  {
+    "key": "fall",
+    "source": "Free/Main Characters/Ninja Frog/Fall (32x32).png",
+    "file": "frog-fall.png",
+    "bytes": 759,
+    "url": "./assets/pixel-adventure/frog-fall.png",
+    "width": 32,
+    "height": 32,
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 1,
+    "crops": [
+      {
+        "x": 4,
+        "y": 6,
+        "w": 24,
+        "h": 26
+      }
+    ]
+  },
+  {
+    "key": "hit",
+    "source": "Free/Main Characters/Ninja Frog/Hit (32x32).png",
+    "file": "frog-hit.png",
+    "bytes": 1564,
+    "url": "./assets/pixel-adventure/frog-hit.png",
+    "width": 224,
+    "height": 32,
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 7,
+    "crops": [
+      {
+        "x": 6,
+        "y": 5,
+        "w": 20,
+        "h": 27
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "w": 20,
+        "h": 27
+      },
+      {
+        "x": 5,
+        "y": 6,
+        "w": 22,
+        "h": 25
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "w": 26,
+        "h": 21
+      },
+      {
+        "x": 2,
+        "y": 9,
+        "w": 28,
+        "h": 19
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "w": 26,
+        "h": 21
+      },
+      {
+        "x": 4,
+        "y": 7,
+        "w": 24,
+        "h": 23
+      }
+    ]
+  },
+  {
+    "key": "disappear",
+    "source": "Free/Main Characters/Desappearing (96x96).png",
+    "file": "disappear.png",
+    "bytes": 2452,
+    "url": "./assets/pixel-adventure/disappear.png",
+    "width": 672,
+    "height": 96,
+    "frameWidth": 96,
+    "frameHeight": 96,
+    "frames": 7,
+    "crops": [
+      {
+        "x": 38,
+        "y": 35,
+        "w": 21,
+        "h": 29
+      },
+      {
+        "x": 38,
+        "y": 35,
+        "w": 21,
+        "h": 29
+      },
+      {
+        "x": 40,
+        "y": 40,
+        "w": 16,
+        "h": 16
+      },
+      {
+        "x": 28,
+        "y": 28,
+        "w": 40,
+        "h": 39
+      },
+      {
+        "x": 14,
+        "y": 15,
+        "w": 69,
+        "h": 67
+      },
+      {
+        "x": 6,
+        "y": 7,
+        "w": 84,
+        "h": 83
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "w": 94,
+        "h": 94
+      }
+    ]
+  },
+  {
+    "key": "rock",
+    "source": "Free/Traps/Rock Head/Blink (42x42).png",
+    "file": "rock-head.png",
+    "bytes": 1061,
+    "url": "./assets/pixel-adventure/rock-head.png",
+    "width": 168,
+    "height": 42,
+    "frameWidth": 42,
+    "frameHeight": 42,
+    "frames": 4,
+    "crops": [
+      {
+        "x": 5,
+        "y": 5,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "w": 32,
+        "h": 32
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "w": 32,
+        "h": 32
+      }
+    ]
+  },
+  {
+    "key": "block",
+    "source": "Free/Traps/Blocks/Idle.png",
+    "file": "block.png",
+    "bytes": 210,
+    "url": "./assets/pixel-adventure/block.png",
+    "width": 22,
+    "height": 22,
+    "frameWidth": 22,
+    "frameHeight": 22,
+    "frames": 1,
+    "crops": [
+      {
+        "x": 3,
+        "y": 3,
+        "w": 16,
+        "h": 16
+      }
+    ]
+  },
+  {
+    "key": "spike",
+    "source": "Free/Traps/Spike Head/Blink (54x52).png",
+    "file": "spike-head.png",
+    "bytes": 1631,
+    "url": "./assets/pixel-adventure/spike-head.png",
+    "width": 216,
+    "height": 52,
+    "frameWidth": 54,
+    "frameHeight": 52,
+    "frames": 4,
+    "crops": [
+      {
+        "x": 6,
+        "y": 5,
+        "w": 43,
+        "h": 43
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "w": 43,
+        "h": 43
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "w": 43,
+        "h": 43
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "w": 43,
+        "h": 43
+      }
+    ]
+  },
+  {
+    "key": "saw",
+    "source": "Free/Traps/Saw/On (38x38).png",
+    "file": "saw.png",
+    "bytes": 2405,
+    "url": "./assets/pixel-adventure/saw.png",
+    "width": 304,
+    "height": 38,
+    "frameWidth": 38,
+    "frameHeight": 38,
+    "frames": 8,
+    "crops": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 38
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 38
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 38
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 38
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 38
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 38
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 38
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "key": "ball",
+    "source": "Free/Traps/Spiked Ball/Spiked Ball.png",
+    "file": "spiked-ball.png",
+    "bytes": 512,
+    "url": "./assets/pixel-adventure/spiked-ball.png",
+    "width": 28,
+    "height": 28,
+    "frameWidth": 28,
+    "frameHeight": 28,
+    "frames": 1,
+    "crops": [
+      {
+        "x": 1,
+        "y": 1,
+        "w": 27,
+        "h": 27
+      }
+    ]
+  },
+  {
+    "key": "dust",
+    "source": "Free/Other/Dust Particle.png",
+    "file": "dust.png",
+    "bytes": 162,
+    "url": "./assets/pixel-adventure/dust.png",
+    "width": 16,
+    "height": 16,
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "crops": [
+      {
+        "x": 4,
+        "y": 4,
+        "w": 8,
+        "h": 8
+      }
+    ]
+  },
+  {
+    "key": "confetti",
+    "source": "Free/Other/Confetti (16x16).png",
+    "file": "confetti.png",
+    "bytes": 174,
+    "url": "./assets/pixel-adventure/confetti.png",
+    "width": 96,
+    "height": 16,
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 6,
+    "crops": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      }
+    ]
+  }
+]

@@ -1,0 +1,42 @@
+[
+    {
+        "path":  "AGENTS.md",
+        "sha256":  "18907CA302C5344B2053F19A1F5F0B8305A0FFC9B0EA561F245DE8351474AF88",
+        "unchanged":  true
+    },
+    {
+        "path":  "docs\\GDD.md",
+        "sha256":  "C3D09846CA1C9E6849268EE795B68141874E1A5FD68276A05ECB8ED3C8954C2E",
+        "unchanged":  true
+    },
+    {
+        "path":  "src\\game\\constants.ts",
+        "sha256":  "2C1AF407BD9BD58E43753945FD787CF5D4FDDE10833E2B8C2E794E8FECC54DDE",
+        "unchanged":  true
+    },
+    {
+        "path":  "src\\game\\spawner.ts",
+        "sha256":  "4EA30547C826DE199AFEA160AC0BC81F073082A0794DFDD763DF0A5CC8D7E7F3",
+        "unchanged":  true
+    },
+    {
+        "path":  "src\\game\\engine.ts",
+        "sha256":  "25DF072D87D193D824EFD0DDD4FE1F090BAB7964F2260918AC5053CC2DF7FFDB",
+        "unchanged":  true
+    },
+    {
+        "path":  "src\\game\\input.ts",
+        "sha256":  "02C7E7FD876AD23AEB570F858215931563E9FCDA74BFAFC5D126ECED15639CA5",
+        "unchanged":  true
+    },
+    {
+        "path":  "src\\game\\bgm.ts",
+        "sha256":  "807CCA85BF338B6AB141486D2E4A30770A8228156D74CBE5980007846CD1F2D2",
+        "unchanged":  true
+    },
+    {
+        "path":  "src\\game\\audio.ts",
+        "sha256":  "673E190555D6D27692B92B0DFA4C5BCD6F514A4F80244538BF18B091C2847644",
+        "unchanged":  true
+    }
+]
