@@ -45,6 +45,6 @@ BGM은 외부 음원 없이 Web Audio로 합성합니다. C장조 `C–G–Am–
 
 게임 아래에는 JavaScript 실행 없이 읽을 수 있는 한국어 소개·조작법·장애물 공략·점수 팁·업데이트 기록이 있습니다. `about.html`, `privacy.html`, `terms.html`은 JS 없이 열리는 개별 정적 페이지이며 Vite 멀티페이지 입력으로 함께 빌드합니다. 게임은 기존 `#app`에만 마운트합니다.
 
-기본 공개 주소는 `https://squish-dodge.pages.dev`입니다. 커스텀 도메인을 연결하면 `public/sitemap.xml`의 네 `<loc>`, `public/robots.txt`의 `Sitemap:` 주소, `index.html`의 `og:image`와 `twitter:image`를 실제 HTTPS 도메인으로 바꾼 뒤 다시 빌드하세요. 사이트맵은 XML 네임스페이스와 각 페이지 경로를 유지하고 실제 콘텐츠 변경 시 `lastmod`도 갱신하세요. 하위 경로에 호스팅할 때는 사이트맵 URL에도 해당 경로를 포함하세요. 게임·페이지·에셋의 상대 경로 및 Vite `base: './'`는 유지합니다.
+실제 플레이: [SQUISH DODGE](https://squish-dodge.ocdol.workers.dev). 커스텀 도메인을 연결하면 `public/sitemap.xml`의 네 `<loc>`, `public/robots.txt`의 `Sitemap:` 주소, `index.html`의 `og:image`, `twitter:image`, `og:url`과 canonical URL을 실제 HTTPS 도메인으로 바꾼 뒤 다시 빌드하세요. 사이트맵은 XML 네임스페이스와 각 페이지 경로를 유지하고 실제 콘텐츠 변경 시 `lastmod`도 갱신하세요. 하위 경로에 호스팅할 때는 사이트맵 URL에도 해당 경로를 포함하세요. 게임·페이지·에셋의 상대 경로 및 Vite `base: './'`는 유지합니다.
 
 현재 광고 스크립트는 포함하지 않습니다. 향후 실제 광고를 도입할 때 개인정보처리방침의 광고 처리 내용과 필요한 동의 절차를 갱신해야 하며, 정적 안내 추가 자체가 광고 심사 승인을 보장하지는 않습니다.

@@ -365,7 +365,7 @@ check('v1.2 branding PNGs and favicon and absolute OG/Twitter metadata', () => {
   for (const [index, [w, h]] of [[64, 64], [180, 180], [1200, 630]].entries()) {
     const b = brandImages[index]; assert.equal(b.subarray(0, 8).toString('hex'), '89504e470d0a1a0a'); assert.equal(b.readUInt32BE(16), w); assert.equal(b.readUInt32BE(20), h);
   }
-  for (const path of ['./favicon.png', './apple-touch-icon.png', 'https://squish-dodge.pages.dev/og-card.png']) assert.ok(html.includes(path));
+  for (const path of ['./favicon.png', './apple-touch-icon.png', 'https://squish-dodge.ocdol.workers.dev/og-card.png']) assert.ok(html.includes(path));
   for (const tag of ['og:type', 'og:title', 'og:description', 'og:image', 'og:image:width', 'og:image:height', 'twitter:card', 'twitter:title', 'twitter:description', 'twitter:image']) assert.ok(html.includes(tag));
   assert.ok(html.includes('summary_large_image'));
 });
@@ -528,11 +528,11 @@ check('v1.4 SEO: multi-page Vite inputs, permissive robots and four unique sitem
   assert.ok(input && ts.isObjectLiteralExpression(input.initializer));
   assert.deepEqual(input.initializer.properties.map(p => p.initializer.text).sort(), ['index.html', ...pageNames.map(n => `${n}.html`)].sort());
   assert.match(robotsSource, /^User-agent: \*$/m); assert.match(robotsSource, /^Allow: \/$/m);
-  assert.match(robotsSource, /^#.*Sitemap/m); assert.match(robotsSource, /^Sitemap: https:\/\/squish-dodge\.pages\.dev\/sitemap\.xml$/m);
+  assert.match(robotsSource, /^#.*Sitemap/m); assert.match(robotsSource, /^Sitemap: https:\/\/squish-dodge\.ocdol\.workers\.dev\/sitemap\.xml$/m);
   assert.match(sitemapSource, /^<\?xml version="1.0" encoding="UTF-8"\?>/);
   assert.match(sitemapSource, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0.9">/);
   const locations = [...sitemapSource.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).href).sort();
-  assert.deepEqual(locations, ['/', '/about.html', '/privacy.html', '/terms.html'].map(path => `https://squish-dodge.pages.dev${path}`).sort());
+  assert.deepEqual(locations, ['/', '/about.html', '/privacy.html', '/terms.html'].map(path => `https://squish-dodge.ocdol.workers.dev${path}`).sort());
   assert.equal((sitemapSource.match(/<url>/g) ?? []).length, 4);
   assert.match(sitemapSource.trim(), /<\/urlset>$/);
 });
