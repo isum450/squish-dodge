@@ -19,10 +19,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 button:focus-visible, canvas:focus-visible { outline: 2px solid #ffe477; outline-offset: 3px; }
 button:disabled { cursor: default; opacity: .4; }
 [hidden] { display: none !important; }
-#app { width: min(100%, 486px); flex-shrink: 0; }
-.masthead { display: flex; align-items: center; gap: 9px; color: #8896b3; font-size: 10px; letter-spacing: 2px; margin: 0 6px 20px; }
-.brand-dot { width: 7px; height: 7px; background: #4ef58e; box-shadow: 0 0 12px #4ef58e66; }
-.edition { margin-left: auto; font-size: 9px; letter-spacing: 1px; }
+#app { flex-shrink: 0; }
 .machine { border: 2px solid #3b4760; padding: 12px; background: #1c2438; box-shadow: 0 5px 0 #060a15, 0 18px 55px #0008, inset 0 1px #63718a; border-radius: 5px; }
 .cabinet-label { display: flex; justify-content: space-between; align-items: center; color: #a6b4cb; font-size: 10px; letter-spacing: 1px; padding: 2px 3px 12px; font-weight: bold; }
 .live-dot { font-size: 7px; color: #4ef58e; letter-spacing: 0; }
@@ -102,7 +99,6 @@ kbd { display: inline-block; min-width: 19px; line-height: 21px; text-align: cen
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
 @media (pointer: coarse), (max-width: 600px) {
   body { padding: 12px 10px; }
-  .masthead { margin-bottom: 12px; }
   .gamepad { display: flex; }
   .desktop-help { display: none; }
   .machine { padding: 10px; }
@@ -118,9 +114,7 @@ kbd { display: inline-block; min-width: 19px; line-height: 21px; text-align: cen
   .controls-guide p { gap: 5px; }
 }
 @media (min-width: 601px) and (max-height: 780px) {
-  #app { max-width: 380px; }
   body { padding-top: 12px; }
-  .masthead { margin-bottom: 12px; }
   .desktop-help { margin-top: 14px; }
 }
 .machine[data-touch-pad="ON"] .gamepad { display: flex; }

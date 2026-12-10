@@ -1,8 +1,8 @@
 # SQUISH DODGE — 게임 기획서 (GDD)
 
-> **버전**: v1.4 (애드센스 대응 정적 콘텐츠 · 법적 페이지 · SEO 및 GitHub 배포)  
+> **버전**: v1.5 (`ocdol.com` 커스텀 도메인 전환 · 클린 URL/404 배포 정합성 · 단일 36px 상단 헤더 · `/contact` 및 애드센스 대응 보강)  
 > **장르**: 레트로 픽셀 아케이드 · 변형 회피 서바이벌  
-> **플랫폼**: 정적 웹 (PC 키보드 + 모바일 터치) / Cloudflare Pages 배포 목표  
+> **플랫폼**: 정적 웹 (PC 키보드 + 모바일 터치) / Cloudflare Workers Static Assets 배포 (`https://ocdol.com`)  
 > **목표**: 첫 웹 게임 제작 및 실제 배포까지 완주할 수 있는 작고 완성도 높은 스몰스케일 아케이드 게임
 
 ---
@@ -202,16 +202,34 @@
      - `terms.html` (이용약관: 무료 웹 게임 이용 조건, CC0/SIL OFL 에셋·폰트 라이선스 고지, 면책 조항)
      - `about.html` (소개 및 문의: `POCKET ARCADE · NO. 001 SQUISH DODGE` 제작 소개, 기술 스택, 에셋 크레딧, GitHub Issues `https://github.com/isum450/squish-dodge/issues` 문의 안내)
    - **SEO 기본 파일**: `public/robots.txt`, `public/sitemap.xml` 포함.
+7. **`ocdol.com` 도메인 전환 및 애드센스 심사 대응 보강 (v1.5)**:
+   - **도메인 및 URL 정합성**:
+     - 대표 도메인을 `https://ocdol.com`으로 통일(`canonical`, `og:*`, `twitter:*`, `VideoGame` JSON-LD, `public/robots.txt`, `public/sitemap.xml`).
+     - `vite.config.ts`는 `base: '/'`를 사용하고, 모든 HTML 내부 링크는 루트 절대 클린 URL(`/`, `/#guide`, `/faq`, `/devlog`, `/about`, `/contact`, `/privacy`, `/terms`)로 통일해 Cloudflare `307` 리디렉션과 중첩 경로 404 상대경로 깨짐을 원천 차단합니다.
+     - `wrangler.jsonc`를 저장소에 포함해 `assets.directory = "./dist"`, `html_handling = "auto-trailing-slash"`, `not_found_handling = "404-page"`를 명시하고, 커스텀 `404.html`(`noindex`)이 미존재 경로와 미등록 `/ads.txt`에서 실제 HTTP 404로 응답하도록 구성합니다.
+     - 기존 `*.html` 경로 유입을 위해 `public/_redirects`에 `301` 영구 리디렉션을 추가합니다.
+   - **독립 콘텐츠 및 문의처 신뢰 페이지 확충 (멀티페이지 8종 빌드)**:
+     - `faq.html` (`/faq`): 게임 규칙·공정성·멀티터치·사운드·로컬 기록·호환성 FAQ.
+     - `devlog.html` (`/devlog`): 변형 트레이드오프·0.9초 예약 스포너·Web Audio 칩튠 BGM·픽셀 폴백 개발 노트.
+     - `contact.html` (`/contact`): JS 없는 정적 문의 페이지. 운영자(`ocdol / POCKET ARCADE`), 일반 문의 `contact@ocdol.com`, 개인정보 문의 `privacy@ocdol.com`(`mailto:` + 평문 텍스트), 공개 버그 제보 보조 채널(`GitHub Issues`) 안내. 개인 메일·전화번호·주소는 포함하지 않습니다.
+     - `privacy.html` (`/privacy`): 비수집 범위를 "게임 플레이 중"으로 한정하고, 이메일 문의 처리 항목·목적·보유 기간(처리 완료 후 1년)·파기·권리 행사·외부 처리(Cloudflare Email Routing/메일 서비스)·개인정보 문의 담당(`privacy@ocdol.com`) 및 Google AdSense 필수 링크(`policies.google.com/technologies/partner-sites`, `adssettings.google.com`, `aboutads.info/choices`, EEA/UK CMP)를 명시합니다.
+     - `about.html` (`/about`), `terms.html` (`/terms`): 문의 1순위를 `/contact`와 `contact@ocdol.com`으로 정리합니다.
+   - **단일 36px 정적 상단 내비게이션 & 오클릭 방지**:
+     - `#app` 내부의 `.masthead`를 제거하고, `● POCKET ARCADE`(홈 `/`) + `가이드 · FAQ · 개발 노트 · 소개 · 문의`를 **단일 36px 정적 `<header class="site-header">`**로 통합합니다(개인정보처리방침·이용약관은 푸터 유지).
+     - 홈에서는 헤더 폭을 캐비닛(`min(100%, 486px)`, 낮은 PC `max-height: 780px`에서 `380px`, 모바일 `100%`)에 맞추고, `360px` 이하에서는 브랜드 텍스트를 숨기고 점 아이콘+`aria-label`만 남겨 1줄을 유지합니다. 링크 터치 높이는 `32px` 이상 확보합니다.
+     - `playing` 상태에서는 `.site-header`와 `.guide-jump`를 `inert` + 흐림 처리해 플레이 중 오클릭·이탈을 차단하고, `title`/`paused`/`over`에서 복원합니다.
+     - 홈의 정적 `<h1>`은 문서 전체에서 단일 `<h1>`으로 유지합니다(게임 오버레이 로고는 `role="heading" aria-level="2"`).
 
 ---
 
-## 8. 기술 스택 & Cloudflare Pages 배포 설계
+## 8. 기술 스택 & Cloudflare Workers 배포 설계
 
 - **스택**: `Vite` + `TypeScript` + `HTML5 Canvas 2D` + `Web Audio API` (런타임 외부 의존성 0개)
 - **정적 빌드**: `npm run build` → `dist/` 폴더에 순수 정적 파일 생성
-- **Cloudflare Pages 설정**:
+- **Cloudflare Workers Static Assets 설정 (`wrangler.jsonc`)**:
   - Build command: `npm run build`
-  - Build output directory: `dist`
+  - Assets directory: `./dist` (`html_handling: "auto-trailing-slash"`, `not_found_handling: "404-page"`)
+  - Custom Domain: `https://ocdol.com`
 - **디렉터리 구조 (예정)**:
   - `src/main.ts` — 앱 부트스트랩, UI 이벤트 연결
   - `src/style.css` — 레트로 아케이드 레이아웃 & 모바일 반응형
@@ -243,3 +261,4 @@
 - [ ] 코드 생성 8비트 칩튠 BGM이 플레이 중 페이즈별 템포(128→136→144→152 BPM)로 부드럽게 루프 재생되며, 일시정지·사망·탭 비활성화 시 깨끗하게 멈추고 설정에서 ON/OFF 및 미리듣기가 동작한다.
 - [ ] `index.html` 하단 정적 HTML 콘텐츠, 필수 정적 페이지(`privacy.html`, `terms.html`, `about.html`), `robots.txt`/`sitemap.xml`이 멀티페이지 빌드(`dist/`)에 포함되고 데스크톱·모바일에서 깨짐 없이 탐색 가능하다.
 - [ ] 새 GitHub 저장소(`isum450/squish-dodge`)가 생성되고 최신 빌드 통과 상태의 프로젝트가 깔끔하게 푸시된다.
+- [ ] v1.5: `https://ocdol.com` 도메인 통일, `base: '/'`·루트 절대 클린 URL·`wrangler.jsonc`(`404-page`)·`public/_redirects`, `/contact`·보강된 `/privacy`, 단일 36px 상단 헤더(`playing` 중 `inert`, 5개 뷰포트 캐비닛 무잘림), 중첩 404 정상 표시 및 `npm run typecheck`·`npm test`·`npm run build` 전체 통과.

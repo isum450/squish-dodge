@@ -1,6 +1,79 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="theme-color" content="#0f1226" /><meta name="description" content="SQUISH DODGE 소개 및 문의 — POCKET ARCADE 게임 안내" /><title>소개 및 문의 · SQUISH DODGE</title><link rel="icon" href="./favicon.png" /><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css" /><link rel="stylesheet" href="./src/static-page.css" /></head>
-<body class="static-page"><main class="static-content"><a class="back-link" href="./">← 게임으로 돌아가기</a><header class="guide-heading"><p class="kicker">POCKET ARCADE · NO. 001</p><h1>소개 및 문의</h1></header><section class="content-card"><h2>POCKET ARCADE · NO. 001 SQUISH DODGE</h2><p>POCKET ARCADE는 짧은 시간에도 한 판을 즐길 수 있는 작은 게임을 만드는 프로젝트입니다. 첫 번째 게임 SQUISH DODGE는 복잡한 성장 시스템 대신 이동과 몸체 변형이라는 두 가지 선택에 집중했습니다. 위협의 색과 궤도를 읽고 홀쭉·납작·기본 모양을 연결하는 과정에서, 같은 화면도 매번 다른 판단을 요구하도록 기획했습니다.</p><p>설치 없이 PC와 모바일 브라우저에서 바로 시작할 수 있고, 기록은 자신의 브라우저에 보관합니다. 한 판이 끝나면 작은 회피 하나를 더 익혀 다시 도전할 수 있는 레트로 아케이드를 지향합니다.</p></section>
-<section class="content-card"><h2>기술과 제작 방식</h2><p>Vite와 TypeScript로 개발하고 HTML5 Canvas 2D로 게임 화면을 그립니다. 효과음과 배경음악은 Web Audio API로 직접 합성합니다. 별도의 게임 서버나 런타임 외부 라이브러리 없이 정적 파일로 실행되며, PC 키보드와 모바일 멀티터치를 지원합니다.</p></section>
-<section class="content-card"><h2>에셋 · 폰트 크레딧</h2><ul><li>픽셀 아트: <a href="https://pixelfrog-assets.itch.io/pixel-adventure-1">Pixel Adventure 1 — Pixel Frog</a>, CC0 1.0.</li><li>픽셀 폰트: <a href="https://github.com/quiple/galmuri">Galmuri — quiple</a>, SIL OFL 1.1. jsDelivr CDN 로드.</li><li>효과음·BGM: Web Audio API 프로시저럴 사운드, 코드 생성 칩튠.</li></ul></section>
-<section class="content-card"><h2>버그 제보 · 개선 제안 · 문의</h2><p><a class="contact-link" href="https://github.com/isum450/squish-dodge/issues">GitHub Issues에 문의 남기기 ↗</a></p><p>문제가 생긴 기기와 브라우저, 발생 상황과 재현 순서를 함께 적어 주시면 확인에 도움이 됩니다. 조작감이나 접근성에 관한 개선 제안도 같은 채널에서 받습니다. 문의 내용은 공개되므로 개인 연락처나 민감한 정보는 포함하지 마세요.</p></section></main><footer class="site-footer"><nav aria-label="사이트 안내"><a href="./about.html">소개 및 문의</a><a href="./privacy.html">개인정보처리방침</a><a href="./terms.html">이용약관</a></nav><p>POCKET ARCADE · NO. 001 SQUISH DODGE</p></footer></body></html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f1226" />
+    <meta name="description" content="SQUISH DODGE 소개 — POCKET ARCADE 게임 안내" />
+    <title>소개 · SQUISH DODGE</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href="https://ocdol.com/about" />
+    <meta property="og:url" content="https://ocdol.com/about" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="소개 · SQUISH DODGE" />
+    <meta property="og:description" content="POCKET ARCADE 프로젝트와 SQUISH DODGE 제작 방식, 에셋 크레딧 및 문의 채널 안내." />
+    <meta property="og:image" content="https://ocdol.com/og-card.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" />
+    <link rel="stylesheet" href="/src/static-page.css" />
+  </head>
+  <body class="static-page">
+    <header class="site-header">
+      <nav aria-label="주요 메뉴">
+        <a class="brand-link" href="/" aria-label="POCKET ARCADE 홈">
+          <span class="brand-dot" aria-hidden="true">●</span><span class="brand-name">POCKET ARCADE</span>
+        </a>
+        <div class="nav-links">
+          <a href="/#guide">가이드</a>
+          <a href="/faq">FAQ</a>
+          <a href="/devlog">개발 노트</a>
+          <a href="/about" aria-current="page">소개</a>
+          <a href="/contact">문의</a>
+        </div>
+      </nav>
+    </header>
+    <main class="static-content">
+      <a class="back-link" href="/">← 게임으로 돌아가기</a>
+      <header class="guide-heading">
+        <p class="kicker">POCKET ARCADE · NO. 001</p>
+        <h1>소개</h1>
+      </header>
+      <section class="content-card">
+        <h2>POCKET ARCADE · NO. 001 SQUISH DODGE</h2>
+        <p>POCKET ARCADE는 짧은 시간에도 한 판을 즐길 수 있는 작은 게임을 만드는 독립 웹 아케이드 프로젝트입니다. 첫 번째 게임 SQUISH DODGE는 복잡한 성장 시스템 대신 이동과 몸체 변형이라는 두 가지 선택에 집중했습니다. 위협의 색과 궤도를 읽고 홀쭉·납작·기본 모양을 연결하는 과정에서, 같은 화면도 매번 다른 판단을 요구하도록 기획했습니다.</p>
+        <p>설치 없이 PC와 모바일 브라우저에서 바로 시작할 수 있고, 기록은 자신의 브라우저에 보관합니다. 한 판이 끝나면 작은 회피 하나를 더 익혀 다시 도전할 수 있는 레트로 아케이드를 지향합니다.</p>
+      </section>
+      <section class="content-card">
+        <h2>기술과 제작 방식</h2>
+        <p>Vite와 TypeScript로 개발하고 HTML5 Canvas 2D로 게임 화면을 그립니다. 효과음과 배경음악은 Web Audio API로 직접 합성합니다. 별도의 게임 서버나 런타임 외부 라이브러리 없이 정적 파일로 실행되며, PC 키보드와 모바일 멀티터치를 지원합니다. 자세한 설계 배경은 <a href="/devlog">개발 노트</a>에서 확인할 수 있습니다.</p>
+      </section>
+      <section class="content-card">
+        <h2>에셋 · 폰트 크레딧</h2>
+        <ul>
+          <li>픽셀 아트: <a href="https://pixelfrog-assets.itch.io/pixel-adventure-1">Pixel Adventure 1 — Pixel Frog</a>, CC0 1.0.</li>
+          <li>픽셀 폰트: <a href="https://github.com/quiple/galmuri">Galmuri — quiple</a>, SIL OFL 1.1. jsDelivr CDN 로드.</li>
+          <li>효과음·BGM: Web Audio API 프로시저럴 사운드, 코드 생성 칩튠.</li>
+        </ul>
+      </section>
+      <section class="content-card">
+        <h2>버그 제보 · 개선 제안 · 문의</h2>
+        <p>일반 문의는 <a href="/contact">문의 페이지</a>를 확인하거나 <a href="mailto:contact@ocdol.com">contact@ocdol.com</a>으로 보내 주세요.</p>
+        <p>공개 버그 제보와 개선 제안은 <a href="https://github.com/isum450/squish-dodge/issues">GitHub Issues</a>에서도 받습니다. 문제가 생긴 기기와 브라우저, 발생 상황과 재현 순서를 함께 적어 주세요.</p>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <nav aria-label="사이트 안내">
+        <a href="/">게임 홈</a>
+        <a href="/faq">FAQ</a>
+        <a href="/devlog">개발 노트</a>
+        <a href="/about" aria-current="page">소개</a>
+        <a href="/contact">문의</a>
+        <a href="/privacy">개인정보처리방침</a>
+        <a href="/terms">이용약관</a>
+      </nav>
+      <p>POCKET ARCADE · NO. 001 SQUISH DODGE</p>
+    </footer>
+  </body>
+</html>

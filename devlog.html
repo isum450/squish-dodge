@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f1226" />
+    <meta name="description" content="SQUISH DODGE 개발 노트 — 면적 보존 변형 메커니즘, 100% 회피 가능 공정성 스포너, Web Audio 칩튠 BGM 합성기 설계 기록" />
+    <title>개발 노트 · SQUISH DODGE</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href="https://ocdol.com/devlog" />
+    <meta property="og:url" content="https://ocdol.com/devlog" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="개발 노트 · SQUISH DODGE" />
+    <meta property="og:description" content="작은 웹 아케이드 SQUISH DODGE의 변형 물리, 공정성 스포너, 프로시저럴 칩튠 오디오 설계 기록." />
+    <meta property="og:image" content="https://ocdol.com/og-card.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" />
+    <link rel="stylesheet" href="/src/static-page.css" />
+  </head>
+  <body class="static-page">
+    <header class="site-header">
+      <nav aria-label="주요 메뉴">
+        <a class="brand-link" href="/" aria-label="POCKET ARCADE 홈">
+          <span class="brand-dot" aria-hidden="true">●</span><span class="brand-name">POCKET ARCADE</span>
+        </a>
+        <div class="nav-links">
+          <a href="/#guide">가이드</a>
+          <a href="/faq">FAQ</a>
+          <a href="/devlog" aria-current="page">개발 노트</a>
+          <a href="/about">소개</a>
+          <a href="/contact">문의</a>
+        </div>
+      </nav>
+    </header>
+    <main class="static-content">
+      <a class="back-link" href="/">← 게임으로 돌아가기</a>
+      <header class="guide-heading">
+        <p class="kicker">POCKET ARCADE · ENGINEERING LOG</p>
+        <h1>SQUISH DODGE 개발 노트</h1>
+        <p>런타임 의존성 0개의 순수 웹 기술로 1판의 손맛과 공정성을 설계한 기술 기록입니다.</p>
+      </header>
+
+      <section class="content-card">
+        <h2>1. 점프를 빼고 '변형 트레이드오프'를 넣은 이유</h2>
+        <p>회피 아케이드 게임에서 점프는 직관적이지만, 공중 체공 시간 때문에 낙하물과 측면 투사체를 동시에 다루면 억울한 피격이 잦아집니다. SQUISH DODGE는 플레이어의 발바닥을 바닥선(<code>GROUND_Y = 356</code>)에 고정하고, 대신 <strong>기본(32×32) · 홀쭉(14×60) · 납작(60×14)</strong> 세 가지 비율을 70ms 보간으로 오가는 방식을 택했습니다.</p>
+        <p>핵심은 어느 한 형태가 만능이 되지 않도록 설계하는 것입니다. 좁은 틈 게이트는 통로 폭을 26~30px로 두어 ↑ 홀쭉(폭 14px)만 안전하게 통과할 수 있고, 저공 톱날은 바닥에서 20px 높이를 지나 ↓ 납작(키 14px)만 통과합니다. 여기에 35초 이후 바닥+38px 높이의 고공 철구를 추가해, ↑ 홀쭉만 계속 누르고 있는 꼼수를 자연스럽게 차단했습니다.</p>
+        <p>충돌 판정은 시각 스프라이트보다 사방 2px 안쪽 히트박스를 적용해 "분명 피한 것 같은데 맞았다"는 억울함을 줄였고, 120Hz 고정 타임스텝 시뮬레이션으로 빠른 투사체가 얇은 형태를 뚫고 지나가는 터널링 현상을 막았습니다.</p>
+      </section>
+
+      <section class="content-card">
+        <h2>2. 억까 없는 100% 회피 가능 스포너 설계</h2>
+        <p>무한 아케이드에서 플레이어가 실력 부족이 아닌 운 때문에 죽으면 금방 흥미를 잃습니다. 특히 SQUISH DODGE처럼 ↑ 홀쭉과 ↓ 납작이 정반대 리스크를 갖는 게임에서는, 좁은 틈 게이트와 저공 톱날이 같은 순간에 바닥에 도달하면 어떤 조작으로도 살아남을 수 없습니다.</p>
+        <p>이를 해결하기 위해 스포너는 장애물을 생성하기 전 도달 시간 구간을 <strong>예약(Reservation)</strong>으로 등록합니다. 게이트와 저공 톱날의 위험 구간 사이에는 항상 <strong>최소 0.9초 이상의 간격</strong>을 보장하고, 게이트가 내려오는 동안에는 통로 좌우 여유 폭 안쪽으로 일반·대형 낙하물이 스폰되지 않도록 차단합니다. 또한 500개 시드 × 180초(총 90,000초 분량)의 자동 시뮬레이션 검증을 매 빌드 전 실행해 교차 패턴 충돌 0건을 확인합니다.</p>
+      </section>
+
+      <section class="content-card">
+        <h2>3. 외부 음원 파일 0개, Web Audio API 칩튠 BGM</h2>
+        <p>가벼운 정적 웹 게임의 로딩 속도를 지키기 위해 MP3나 OGG 파일 대신 <strong>Web Audio API</strong>로 모든 효과음과 배경음악을 실시간 합성했습니다. BGM은 C장조 <code>C–G–Am–F / C–G–F–G</code> 8마디(64스텝) 구조로, 로우패스 필터를 거친 사각파 리드·삼각파 베이스·하이패스 노이즈 하이햇과 사인파 킥 3채널을 조합합니다.</p>
+        <p>타이밍이 화면 프레임 드롭에 흔들리지 않도록 <code>requestAnimationFrame</code>과 분리된 25ms 스케줄러가 <code>AudioContext.currentTime</code> 기준으로 100ms 앞의 노트를 미리 예약합니다. 생존 시간이 15초·35초·60초를 지날 때마다 템포가 128 → 136 → 144 → 152 BPM으로 올라가며 아르페지오와 하이햇 레이어가 더해집니다. 탭을 이탈하거나 일시정지할 때는 약 30ms 페이드로 깔끔하게 정지하고, 복귀 시 지나간 박자가 한꺼번에 쏟아지지 않도록 과거 스텝을 건너뜁니다.</p>
+      </section>
+
+      <section class="content-card">
+        <h2>4. 픽셀 퍼펙트 렌더링과 폴백 안정성</h2>
+        <p>논리 해상도는 레트로 휴대용 기기 비율인 <code>320×400</code>으로 고정하고, 캔버스에는 <code>imageSmoothingEnabled = false</code>와 CSS <code>image-rendering: pixelated</code>를 적용했습니다. CC0 라이선스 스프라이트(Pixel Adventure 1)에서 실제 사용하는 PNG 15개만 선별 추출해 총 에셋 용량을 약 24KB로 줄였습니다. 네트워크 오류로 이미지가 로드되지 않더라도 코드 기반 도트 그래픽으로 자동 폴백해 게임이 멈추지 않습니다.</p>
+      </section>
+
+      <section class="content-card">
+        <h2>5. 버전별 주요 개선 이력</h2>
+        <ul class="changelog">
+          <li><strong>v1.5</strong> · ocdol.com 도메인 전환, 클린 URL과 404 응답 구성, 문의 페이지 추가, 상단 메뉴 통합.</li>
+          <li><strong>v1.4.1</strong> · 상단 내비게이션, FAQ·개발 노트·404 정적 페이지 추가, SEO 메타·구조화 데이터 및 개인정보처리방침 보강.</li>
+          <li><strong>v1.4</strong> · JS 없이 읽을 수 있는 정적 플레이 가이드, 소개·개인정보처리방침·이용약관, <code>robots.txt</code>·<code>sitemap.xml</code> 구축.</li>
+          <li><strong>v1.3</strong> · Web Audio 프로시저럴 칩튠 BGM, 페이즈별 템포(128→152 BPM), SFX/BGM 개별 제어 및 미리듣기 추가.</li>
+          <li><strong>v1.2</strong> · 환경 설정 모달, 2단계 기록 초기화, 결과 공유(SHARE), 파비콘 및 OG 카드 적용.</li>
+          <li><strong>v1.1</strong> · Pixel Adventure 1 CC0 스프라이트와 Galmuri 픽셀 폰트 적용.</li>
+          <li><strong>v1.0</strong> · 이동·변형·5종 장애물·공정성 스포너·CLOSE CALL 보너스를 갖춘 MVP 완성.</li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <nav aria-label="사이트 안내">
+        <a href="/">게임 홈</a>
+        <a href="/faq">FAQ</a>
+        <a href="/devlog" aria-current="page">개발 노트</a>
+        <a href="/about">소개</a>
+        <a href="/contact">문의</a>
+        <a href="/privacy">개인정보처리방침</a>
+        <a href="/terms">이용약관</a>
+      </nav>
+      <p>POCKET ARCADE · NO. 001 SQUISH DODGE</p>
+    </footer>
+  </body>
+</html>

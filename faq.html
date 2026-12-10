@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f1226" />
+    <meta name="description" content="SQUISH DODGE 자주 묻는 질문(FAQ) — 조작법, 모바일 멀티터치, 사운드, 로컬 기록 저장, 브라우저 호환 안내" />
+    <title>자주 묻는 질문(FAQ) · SQUISH DODGE</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href="https://ocdol.com/faq" />
+    <meta property="og:url" content="https://ocdol.com/faq" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="자주 묻는 질문(FAQ) · SQUISH DODGE" />
+    <meta property="og:description" content="SQUISH DODGE 플레이, 조작, 사운드, 기록 저장, 기기 호환 관련 자주 묻는 질문 모음." />
+    <meta property="og:image" content="https://ocdol.com/og-card.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" />
+    <link rel="stylesheet" href="/src/static-page.css" />
+  </head>
+  <body class="static-page">
+    <header class="site-header">
+      <nav aria-label="주요 메뉴">
+        <a class="brand-link" href="/" aria-label="POCKET ARCADE 홈">
+          <span class="brand-dot" aria-hidden="true">●</span><span class="brand-name">POCKET ARCADE</span>
+        </a>
+        <div class="nav-links">
+          <a href="/#guide">가이드</a>
+          <a href="/faq" aria-current="page">FAQ</a>
+          <a href="/devlog">개발 노트</a>
+          <a href="/about">소개</a>
+          <a href="/contact">문의</a>
+        </div>
+      </nav>
+    </header>
+    <main class="static-content">
+      <a class="back-link" href="/">← 게임으로 돌아가기</a>
+      <header class="guide-heading">
+        <p class="kicker">POCKET ARCADE · HELP CENTER</p>
+        <h1>자주 묻는 질문 (FAQ)</h1>
+        <p>SQUISH DODGE를 PC와 모바일 브라우저에서 쾌적하게 즐기기 위해 자주 확인하는 질문과 해결 방법을 모았습니다.</p>
+      </header>
+
+      <section class="content-card">
+        <h2>게임 플레이 &amp; 규칙</h2>
+        <h3>Q. 점프 버튼이 없는데 장애물을 어떻게 피하나요?</h3>
+        <p>SQUISH DODGE는 점프 대신 캐릭터의 가로·세로 비율을 바꾸는 변형 회피 아케이드입니다. 위에서 떨어지는 좁은 틈 게이트는 <strong>↑(또는 W) 홀쭉 변형</strong>으로 폭을 14px까지 줄여 통과하고, 바닥 근처로 날아오는 저공 톱날은 <strong>↓(또는 S) 납작 변형</strong>으로 키를 14px까지 낮춰 머리 위로 흘려보냅니다. 반대로 35초 이후 등장하는 고공 철구는 ↑ 홀쭉 상태일 때만 머리에 닿으므로, 키에서 손을 떼 기본 정사각형으로 복귀하거나 ↓ 납작으로 피해야 합니다.</p>
+        <h3>Q. 절대로 피할 수 없는 패턴이 동시에 나오지는 않나요?</h3>
+        <p>스포너는 좁은 틈 게이트(↑ 필수)와 저공 회전 톱날(↓ 필수)의 도달 구간을 예약 테이블로 관리해 최소 <strong>0.9초 이상의 전환 여유</strong>를 강제합니다. 또한 게이트 통로 경로에 일반 낙하물이나 대형 낙하물이 겹치지 않도록 통로 여유 폭을 검사합니다. 매 판 100% 회피 가능한 상황만 생성되도록 자동 공정성 테스트로 검증합니다.</p>
+        <h3>Q. CLOSE CALL(+25) 보너스는 정확히 어떤 조건에서 발생하나요?</h3>
+        <p>장애물이 플레이어 실제 히트박스(시각 크기보다 사방 2px 안쪽)에 닿지 않으면서 <strong>8px 이내</strong>로 아슬아슬하게 스쳐 지나가면, 장애물당 1회 <strong>+25점</strong>과 콘페티·효과음이 주어집니다. 무리하게 근접하기보다 기본 회피 리듬이 익숙해진 뒤 이동 폭을 줄이면 자연스럽게 고득점을 노릴 수 있습니다.</p>
+      </section>
+
+      <section class="content-card">
+        <h2>조작 · 모바일 멀티터치</h2>
+        <h3>Q. PC에서 ↑와 ↓를 빠르게 번갈아 누를 때 입력이 씹히지 않나요?</h3>
+        <p>반대 방향 키(↑/↓, ←/→)를 동시에 누른 상태에서는 <strong>가장 나중에 누른 키가 우선</strong> 적용됩니다. 나중에 누른 키에서 손을 떼면 아직 누르고 있는 반대 키로 즉시 전환되므로, 좁은 틈을 통과하자마자 ↓로 엎드리는 연속 조작이 끊기지 않습니다.</p>
+        <h3>Q. 모바일에서 이동과 변형을 동시에 누를 수 있나요?</h3>
+        <p>네. 하단 터치 게임패드는 Pointer Events 기반 멀티터치를 지원합니다. 왼손으로 ◀ / ▶ 이동 버튼을 누르면서 오른손으로 ▲ 홀쭉 / ▼ 납작 버튼을 동시에 홀드할 수 있습니다. 만약 데스크톱이나 태블릿에서 터치 패드를 강제로 켜거나 끄고 싶다면 상단 HUD의 <strong>⚙ 환경 설정 → 터치 패드(AUTO / ON / OFF)</strong>에서 바꿀 수 있습니다.</p>
+        <h3>Q. 모바일에서 플레이하다가 화면이 스크롤되거나 확대돼요.</h3>
+        <p>게임 캔버스와 터치 게임패드 영역에는 <code>touch-action: none</code>이 적용되어 있어 조작 중 화면이 밀리지 않습니다. 아래 플레이 가이드를 읽으려면 게임 캐비닛 바깥 여백을 위아래로 스와이프해 주세요.</p>
+      </section>
+
+      <section class="content-card">
+        <h2>사운드 · BGM · 성능</h2>
+        <h3>Q. 게임 소리가 들리지 않습니다.</h3>
+        <p>모바일과 데스크톱 브라우저는 사용자 입력 전까지 오디오 재생을 제한합니다. <strong>START 버튼</strong>이나 <strong>⚙ 환경 설정</strong>을 한 번 누르면 Web Audio API가 활성화됩니다. 그래도 소리가 나지 않으면 다음 세 가지를 확인해 주세요: ① 상단 HUD의 음소거 버튼이 <code>MUTE</code> 상태인지, ② ⚙ 설정에서 효과음(SFX)·배경음악(BGM)이 <code>ON</code>이고 볼륨이 0%보다 큰지, ③ 기기의 무음 스위치나 브라우저 탭 음소거가 켜져 있지 않은지 확인하세요.</p>
+        <h3>Q. 게임 중에 다른 탭으로 전환하면 어떻게 되나요?</h3>
+        <p>브라우저 탭이 비활성화되면 BGM 스케줄러와 오디오 재생이 즉시 정지되어 백그라운드에서 소리가 겹치거나 폭주하지 않습니다. 설정(⚙)을 열 때도 진행 중인 게임은 자동으로 일시정지되며, 닫은 뒤 <strong>RESUME</strong>을 눌러 안전하게 이어서 플레이할 수 있습니다.</p>
+      </section>
+
+      <section class="content-card">
+        <h2>기록 저장 · 데이터 · 호환성</h2>
+        <h3>Q. 최고 점수와 설정은 어디에 저장되나요? 다른 기기와 동기화되나요?</h3>
+        <p>최고 점수, 최장 생존 시간, 사운드·볼륨·화면 흔들림·터치 패드 설정은 현재 사용 중인 브라우저의 <code>localStorage</code>에만 저장됩니다. 별도 회원가입이나 서버 저장을 사용하지 않으므로 기기 간 자동 동기화는 지원하지 않으며, 브라우저 사이트 데이터를 삭제하거나 시크릿 모드를 닫으면 초기화됩니다.</p>
+        <h3>Q. 최고 기록만 지우고 싶어요.</h3>
+        <p>상단 <strong>⚙ 환경 설정</strong>에서 <strong>RESET RECORD</strong> 버튼을 누른 뒤, 버튼이 <code>CONFIRM?</code>으로 바뀐 상태에서 3초 안에 한 번 더 누르면 최고 점수와 최장 생존 시간만 즉시 초기화됩니다.</p>
+        <h3>Q. 어떤 브라우저에서 실행되나요?</h3>
+        <p>HTML5 Canvas 2D와 Web Audio API를 지원하는 최신 Chrome, Safari, Edge, Firefox의 데스크톱 및 모바일 브라우저에서 별도 설치 없이 무료로 실행됩니다. 외부 웹폰트(Galmuri) 로드에 실패하더라도 시스템 고정폭 폰트로 자동 대체되어 플레이에 지장이 없습니다.</p>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <nav aria-label="사이트 안내">
+        <a href="/">게임 홈</a>
+        <a href="/faq" aria-current="page">FAQ</a>
+        <a href="/devlog">개발 노트</a>
+        <a href="/about">소개</a>
+        <a href="/contact">문의</a>
+        <a href="/privacy">개인정보처리방침</a>
+        <a href="/terms">이용약관</a>
+      </nav>
+      <p>POCKET ARCADE · NO. 001 SQUISH DODGE</p>
+    </footer>
+  </body>
+</html>

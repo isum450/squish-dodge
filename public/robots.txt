@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# 커스텀 도메인 연결 시 아래 Sitemap 주소도 변경하세요.
-Sitemap: https://squish-dodge.ocdol.workers.dev/sitemap.xml
+Sitemap: https://ocdol.com/sitemap.xml

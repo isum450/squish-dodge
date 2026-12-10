@@ -1,10 +1,19 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: './',
+  base: '/',
   build: {
     rollupOptions: {
-      input: { main: 'index.html', about: 'about.html', privacy: 'privacy.html', terms: 'terms.html' },
+      input: {
+        main: 'index.html',
+        faq: 'faq.html',
+        devlog: 'devlog.html',
+        about: 'about.html',
+        contact: 'contact.html',
+        privacy: 'privacy.html',
+        terms: 'terms.html',
+        notFound: '404.html',
+      },
     },
   },
 });

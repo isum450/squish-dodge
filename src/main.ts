@@ -8,7 +8,6 @@ import { Preferences, RecordReset, SettingsSession } from './game/settings';
 import { formatShareText, legacyCopyText, shareResult } from './game/share';
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-  <header class="masthead"><span class="brand-dot"></span><span>POCKET ARCADE</span><span class="edition">NO. 001</span></header>
   <section class="machine" aria-label="SQUISH DODGE 게임">
     <div class="cabinet-label"><span>SQUISH DODGE</span><span class="live-dot">● ONE MORE TRY</span></div>
     <div class="screen">
@@ -23,7 +22,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         <div class="overlay-card">
           <section id="title-panel" aria-label="게임 시작 안내">
             <p class="eyebrow">TINY BODY. BIG TROUBLE.</p>
-            <h1 class="game-logo"><span>SQUISH</span><span>DODGE</span></h1>
+            <p class="game-logo" role="heading" aria-level="2"><span>SQUISH</span><span>DODGE</span></p>
             <div class="records"><span>BEST SCORE <strong data-value="best">0</strong></span><span>LONGEST <strong data-value="longest">0.0s</strong></span></div>
             <div class="controls-guide"><p><b>← → / A D</b><span>이동</span></p><p><b>↑ / W</b><span>홀쭉 · 낙하물 틈 통과</span></p><p><b>↓ / S</b><span>납작 · 측면 미사일 회피</span></p></div>
           </section>
@@ -49,7 +48,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
           <div class="settings-row"><label for="setting-touch">터치 패드 <small>TOUCH PAD</small></label><button id="setting-touch" class="setting-toggle">AUTO</button></div>
           <div class="settings-row reset-row"><span>최고 기록</span><button id="reset-record" class="secondary danger">RESET RECORD</button></div>
           <button id="close-settings" class="secondary close-settings">CLOSE <span>ESC</span></button>
-          <p class="settings-credits">v1.3 · Pixel Adventure 1 (CC0) · Galmuri (OFL)</p>
+          <p class="settings-credits">v1.5 · Pixel Adventure 1 (CC0) · Galmuri (OFL)</p>
         </div>
       </div>
       <div class="floor-caption" aria-hidden="true">SQUASH. STRETCH. SURVIVE.</div>
@@ -79,6 +78,7 @@ const values = [...document.querySelectorAll<HTMLElement>('[data-value]')];
 const preferences = new Preferences(), input = new Input(), audio = new Audio(preferences), game = new Engine(input, audio), renderer = new Renderer(canvas, undefined, preferences);
 const settings = new SettingsSession(game, () => audio.stopPreview()), reset = new RecordReset();
 const machine = document.querySelector<HTMLElement>('.machine')!;
+const pageNavigation = document.querySelectorAll<HTMLElement>('.site-header, .guide-jump');
 const settingsButton = document.querySelector<HTMLButtonElement>('#settings')!;
 const settingsModal = document.querySelector<HTMLDivElement>('#settings-modal')!;
 const settingSfx = document.querySelector<HTMLButtonElement>('#setting-sfx')!;
@@ -90,6 +90,12 @@ const volume = document.querySelector<HTMLInputElement>('#volume')!;
 const resetButton = document.querySelector<HTMLButtonElement>('#reset-record')!;
 const shareButton = document.querySelector<HTMLButtonElement>('#share')!;
 let shareTimer: ReturnType<typeof setTimeout> | undefined, resetTimer: ReturnType<typeof setTimeout> | undefined;
+for (const element of pageNavigation) {
+  element.addEventListener('keydown', event => {
+    // Navigation links keep their native keyboard behavior.
+    if (event.code === 'Enter' || event.code === 'Space') event.stopPropagation();
+  });
+}
 document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach(button => input.bind(button, button.dataset.action as Action));
 primary.addEventListener('click', () => { if (settings.isOpen) return; if (game.mode === 'paused') game.pause(); else game.start(); primary.blur(); });
 document.querySelector('.screen')!.addEventListener('pointerdown', e => {
@@ -190,6 +196,12 @@ function frame(now: number): void {
   syncStats();
   if (lastMode !== game.mode) {
     lastMode = game.mode;
+    const playing = game.mode === 'playing';
+    for (const element of pageNavigation) {
+      element.inert = playing;
+      if (playing) element.dataset.playing = 'true';
+      else delete element.dataset.playing;
+    }
     overlay.hidden = !['title', 'paused', 'over'].includes(game.mode);
     overlay.dataset.mode = game.mode;
     for (const [mode, panel] of Object.entries(panels)) panel.hidden = game.mode !== mode;

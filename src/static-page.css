@@ -1,8 +1,51 @@
 :root { color-scheme: dark; }
-.static-page { margin: 0; padding: 32px 16px; color: #e9edff; background: #0f1226; font: 15px/1.9 'Galmuri11', 'Galmuri9', 'Courier New', monospace; }
-.static-page *, .static-content *, .site-footer * { box-sizing: border-box; }
+.static-page { margin: 0; padding: 20px 16px 32px; color: #e9edff; background: #0f1226; font: 15px/1.9 'Galmuri11', 'Galmuri9', 'Courier New', monospace; }
+.static-page *, .static-content *, .site-footer *, .site-header * { box-sizing: border-box; }
+.site-header {
+  box-sizing: border-box;
+  width: min(100%, 820px);
+  height: 36px;
+  flex-shrink: 0;
+  margin: 0 auto 9px;
+  padding: 0 8px;
+  background: #141a2e;
+  border: 1px solid #33405c;
+  border-radius: 4px;
+  font: 11px/1.4 'Galmuri11', 'Courier New', monospace;
+}
+#app, .site-header--home { width: min(100%, 486px); }
+.site-header nav, .site-header .nav-links { display: flex; align-items: center; }
+.site-header nav { height: 100%; justify-content: space-between; gap: 8px; }
+.site-header .nav-links { gap: 4px; }
+.site-header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding-inline: 4px;
+  color: #c4cee3;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-header .brand-link { gap: 5px; color: #4ef58e; font-weight: bold; }
+.site-header .brand-dot { color: #4ef58e; font-size: 10px; }
+.site-header a:hover, .site-header a[aria-current="page"] { color: #a7ffca; }
+.site-header a:focus-visible, .guide-jump a:focus-visible { outline: 2px solid #ffe477; outline-offset: -1px; }
+.site-header[data-playing="true"], .guide-jump[data-playing="true"] { opacity: .45; }
+@media (min-width: 601px) and (max-height: 780px) {
+  #app, .site-header--home { width: min(100%, 380px); }
+}
+@media (max-width: 600px) {
+  #app, .site-header--home { width: 100%; }
+}
+@media (max-width: 360px) {
+  .site-header .brand-name { display: none; }
+}
+.guide-jump { margin: 14px 0 0; text-align: center; font: 11px/1.6 'Galmuri11', 'Courier New', monospace; }
+.guide-jump a { color: #8fa3c7; text-decoration: none; }
+.guide-jump a:hover { color: #a7ffca; }
 .static-content { width: min(100%, 820px); margin-inline: auto; line-height: 1.95; font-size: 14px; overflow-wrap: anywhere; }
-.game-guide { margin-top: max(80px, calc(100svh - 620px)); }
+.content-card code { padding: 1px 5px; background: #11182d; border: 1px solid #33405c; border-radius: 3px; color: #a7ffca; font-size: 0.92em; }
+.game-guide { margin-top: max(56px, calc(100svh - 660px)); }
 .guide-heading { margin: 0 0 24px; }
 .guide-heading h1, .guide-heading h2 { font-size: clamp(24px, 5vw, 32px); color: #e9edff; line-height: 1.5; margin: 10px 0; }
 .guide-heading > p:last-child { color: #a7b5d0; }
