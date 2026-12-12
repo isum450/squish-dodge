@@ -632,16 +632,22 @@ check('v1.5 trust and content pages: public contacts, privacy disclosures and or
   assert.match(pages.contact, /rel="preconnect" href="https:\/\/cdn\.jsdelivr\.net"/);
   assert.ok(pages.contact.includes('galmuri@2.40.3'));
   assert.ok(pages.contact.includes('name="twitter:card"'));
-  for (const name of ['contact', 'about', 'terms']) {
-    assert.ok(pages[name].includes(issueUrl), name);
-    assert.ok(pages[name].includes('href="mailto:contact@ocdol.com">contact@ocdol.com</a>'), name);
+  const contactEmail = 'ocdolContact@ocdol.com';
+  const contactMailto = 'mailto:' + contactEmail;
+  const contactAnchor = '<a href="' + contactMailto + '">' + contactEmail + '</a>';
+  for (const name of ['contact', 'about', 'terms', 'privacy']) {
+    assert.ok(pages[name].includes(contactAnchor), name + ': official contact link');
+    assert.doesNotMatch(pages[name], /\b(?:contact|privacy)@ocdol\.com\b/i, name + ': legacy contact address');
   }
-  assert.ok(pages.contact.includes('href="mailto:privacy@ocdol.com">privacy@ocdol.com</a>'));
-  assert.deepEqual(anchorLinks(pages.contact).filter(href => href.startsWith('mailto:')), ['mailto:contact@ocdol.com', 'mailto:privacy@ocdol.com']);
+  for (const name of ['contact', 'about', 'terms']) assert.ok(pages[name].includes(issueUrl), name);
+  assert.deepEqual(
+    anchorLinks(pages.contact).filter(href => href.startsWith('mailto:')),
+    [contactMailto, contactMailto],
+  );
   for (const name of ['about', 'terms']) assert.match(pages[name], /<main[^>]*>[\s\S]+href="\/contact">문의 페이지<\/a>/, name);
   for (const word of [
     '2026-12-10', '게임 플레이 중에는 이름, 이메일 등 개인정보를 서버로 전송하거나 별도의 이용자 데이터베이스에 수집하지 않습니다.',
-    'mailto:contact@ocdol.com', 'mailto:privacy@ocdol.com', '이메일 주소', '문의 본문', '문의 확인 및 회신', '문의 처리 완료 후 1년', '관계 법령', '지체 없이 파기',
+    '이메일 주소', '문의 본문', '문의 확인 및 회신', '문의 처리 완료 후 1년', '관계 법령', '지체 없이 파기',
     '열람·정정·삭제', 'Cloudflare Email Routing', '수신 메일 서비스', '국외', '운영자 (ocdol / POCKET ARCADE)',
     'localStorage', '최고 점수', '최장 생존 시간', '음소거', '효과음', 'BGM', '볼륨', '화면 흔들림', '터치 패드', 'RESET RECORD', '사이트 데이터', 'CDN',
     'AdSense', '쿠키', '맞춤형 광고', 'https://adssettings.google.com', 'https://policies.google.com/technologies/partner-sites', 'https://www.aboutads.info/choices/', 'EEA', '영국', '스위스', 'CMP',

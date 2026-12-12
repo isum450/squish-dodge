@@ -244,6 +244,9 @@
      - **`/squish-dodge` (`squish-dodge.html`)**: 기존 SQUISH DODGE 게임 캐비닛 + 5종 장애물 가이드 100% 유지(상단 헤더의 `게임` 링크를 `/games`로 연결).
    - **SEO · 배포 정합성**:
      - `vite.config.ts` 10개 입력(`games.html` 추가), `public/sitemap.xml` 9개 클린 URL(`/games` 추가), `public/_redirects` 8개 `301` 규칙(`/games.html /games 301` 추가).
+   - **문의 이메일 단일화 (`ocdolContact@ocdol.com`)**:
+     - 기존에 분리되어 있던 `contact@ocdol.com`(일반 문의)과 `privacy@ocdol.com`(개인정보 문의)을 단일 공식 주소 **`ocdolContact@ocdol.com`**(`mailto:ocdolContact@ocdol.com`, 평문 텍스트)으로 통일합니다.
+     - 적용 대상: `contact.html`, `privacy.html`, `about.html`, `terms.html` 및 `tests/verify.mjs`. 메일 수신은 Cloudflare Email Routing을 통해 단일 주소로 포워딩합니다.
 
 ---
 
