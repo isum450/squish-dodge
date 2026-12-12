@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#0f1226" />
     <meta name="description" content="SQUISH DODGE 자주 묻는 질문(FAQ) — 조작법, 모바일 멀티터치, 사운드, 로컬 기록 저장, 브라우저 호환 안내" />
     <title>자주 묻는 질문(FAQ) · SQUISH DODGE</title>
+    <link rel="icon" type="image/svg+xml" href="/ocdol-badge.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href="https://ocdol.com/faq" />
@@ -22,11 +23,11 @@
   <body class="static-page">
     <header class="site-header">
       <nav aria-label="주요 메뉴">
-        <a class="brand-link" href="/" aria-label="POCKET ARCADE 홈">
-          <span class="brand-dot" aria-hidden="true">●</span><span class="brand-name">POCKET ARCADE</span>
+        <a class="brand-link" href="/" aria-label="ocdol 홈">
+          <img class="brand-badge" src="/ocdol-badge.svg" width="24" height="24" alt="" /><span class="brand-name">ocdol</span>
         </a>
         <div class="nav-links">
-          <a href="/#guide">가이드</a>
+          <a href="/games">게임</a>
           <a href="/faq" aria-current="page">FAQ</a>
           <a href="/devlog">개발 노트</a>
           <a href="/about">소개</a>
@@ -35,7 +36,7 @@
       </nav>
     </header>
     <main class="static-content">
-      <a class="back-link" href="/">← 게임으로 돌아가기</a>
+      <a class="back-link" href="/">← 포털로 돌아가기</a>
       <header class="guide-heading">
         <p class="kicker">POCKET ARCADE · HELP CENTER</p>
         <h1>자주 묻는 질문 (FAQ)</h1>
@@ -59,7 +60,7 @@
         <h3>Q. 모바일에서 이동과 변형을 동시에 누를 수 있나요?</h3>
         <p>네. 하단 터치 게임패드는 Pointer Events 기반 멀티터치를 지원합니다. 왼손으로 ◀ / ▶ 이동 버튼을 누르면서 오른손으로 ▲ 홀쭉 / ▼ 납작 버튼을 동시에 홀드할 수 있습니다. 만약 데스크톱이나 태블릿에서 터치 패드를 강제로 켜거나 끄고 싶다면 상단 HUD의 <strong>⚙ 환경 설정 → 터치 패드(AUTO / ON / OFF)</strong>에서 바꿀 수 있습니다.</p>
         <h3>Q. 모바일에서 플레이하다가 화면이 스크롤되거나 확대돼요.</h3>
-        <p>게임 캔버스와 터치 게임패드 영역에는 <code>touch-action: none</code>이 적용되어 있어 조작 중 화면이 밀리지 않습니다. 아래 플레이 가이드를 읽으려면 게임 캐비닛 바깥 여백을 위아래로 스와이프해 주세요.</p>
+        <p>게임 캔버스와 터치 게임패드 영역에는 <code>touch-action: none</code>이 적용되어 있어 조작 중 화면이 밀리지 않습니다. <a href="/squish-dodge#guide">플레이 가이드</a>를 읽으려면 게임 캐비닛 바깥 여백을 위아래로 스와이프해 주세요.</p>
       </section>
 
       <section class="content-card">
@@ -82,7 +83,8 @@
     </main>
     <footer class="site-footer">
       <nav aria-label="사이트 안내">
-        <a href="/">게임 홈</a>
+        <a href="/">포털 홈</a>
+        <a href="/games">게임 목록</a>
         <a href="/faq" aria-current="page">FAQ</a>
         <a href="/devlog">개발 노트</a>
         <a href="/about">소개</a>

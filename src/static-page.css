@@ -27,7 +27,7 @@
   white-space: nowrap;
 }
 .site-header .brand-link { gap: 5px; color: #4ef58e; font-weight: bold; }
-.site-header .brand-dot { color: #4ef58e; font-size: 10px; }
+.site-header .brand-badge { display: block; flex: none; image-rendering: pixelated; }
 .site-header a:hover, .site-header a[aria-current="page"] { color: #a7ffca; }
 .site-header a:focus-visible, .guide-jump a:focus-visible { outline: 2px solid #ffe477; outline-offset: -1px; }
 .site-header[data-playing="true"], .guide-jump[data-playing="true"] { opacity: .45; }
@@ -36,6 +36,10 @@
 }
 @media (max-width: 600px) {
   #app, .site-header--home { width: 100%; }
+  .site-header--home { padding-inline: 5px; }
+  .site-header--home nav { gap: 4px; }
+  .site-header--home .nav-links { gap: 2px; }
+  .site-header--home a { padding-inline: 2px; }
 }
 @media (max-width: 360px) {
   .site-header .brand-name { display: none; }

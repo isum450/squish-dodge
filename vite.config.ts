@@ -6,6 +6,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: 'index.html',
+        games: 'games.html',
+        squishDodge: 'squish-dodge.html',
         faq: 'faq.html',
         devlog: 'devlog.html',
         about: 'about.html',

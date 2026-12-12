@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffc800" />
+    <meta name="description" content="ocdol에서 지금 플레이할 수 있는 웹 게임을 고르세요. 첫 번째 게임은 픽셀 회피 서바이벌 SQUISH DODGE입니다." />
+    <title>게임 목록 · ocdol</title>
+    <link rel="icon" type="image/svg+xml" href="/ocdol-badge.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href="https://ocdol.com/games" />
+    <meta property="og:url" content="https://ocdol.com/games" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="게임 목록 · ocdol" />
+    <meta property="og:description" content="지금 플레이할 수 있는 작은 웹 게임을 골라 보세요." />
+    <meta property="og:image" content="https://ocdol.com/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ocdol의 첫 게임 SQUISH DODGE" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="게임 목록 · ocdol" />
+    <meta name="twitter:description" content="지금 플레이할 수 있는 작은 웹 게임을 골라 보세요." />
+    <meta name="twitter:image" content="https://ocdol.com/og-card.png" />
+    <meta name="twitter:image:alt" content="ocdol의 첫 게임 SQUISH DODGE" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&display=swap" />
+    <link rel="stylesheet" href="/src/portal.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "게임 목록 · ocdol",
+        "url": "https://ocdol.com/games",
+        "inLanguage": "ko",
+        "mainEntity": {
+          "@type": "ItemList",
+          "name": "ocdol 게임 목록",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "NO. 001 SQUISH DODGE",
+              "url": "https://ocdol.com/squish-dodge"
+            }
+          ]
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="wrap" aria-label="주요 메뉴">
+        <a class="brand-link" href="/" aria-label="ocdol 홈">
+          <img class="brand-badge" src="/ocdol-badge.svg" width="24" height="24" alt="" /><span class="brand-name">ocdol</span>
+        </a>
+        <div class="nav-links">
+          <a href="/games" aria-current="page">게임</a>
+          <a href="/devlog">개발 노트</a>
+          <a href="/faq">FAQ</a>
+          <a href="/about">소개</a>
+          <a href="/contact">문의</a>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <header class="catalog-heading">
+        <div class="wrap">
+          <h1>게임 목록</h1>
+          <p>플레이할 게임을 고르세요.</p>
+        </div>
+      </header>
+      <section id="games" class="wrap games-section" aria-label="플레이 가능한 게임">
+        <div class="game-grid">
+          <article class="game-card">
+            <div class="game-art"><img class="game-cover" src="/og-card.png" width="1200" height="630" alt="톱날과 돌 블록을 피하는 픽셀 개구리" /></div>
+            <div class="game-details">
+              <span class="number-badge">NO. 001</span>
+              <h2>SQUISH DODGE</h2>
+              <ul class="tags" aria-label="게임 정보">
+                <li>회피 서바이벌</li>
+                <li>1판 약 30초~1분</li>
+                <li>키보드 · 터치</li>
+              </ul>
+              <p>픽셀 개구리의 몸을 홀쭉하게 바꿔 낙하물 사이를 빠져나가세요. 납작하게 엎드려 머리 위로 톱날을 흘려보내고 최고 기록에 도전하세요.</p>
+              <p id="best-score" class="score-badge" hidden>내 최고 기록 <strong></strong>점</p>
+              <div class="game-actions">
+                <a class="pixel-button game-play" href="/squish-dodge" aria-label="SQUISH DODGE 플레이"><span aria-hidden="true">▶</span> 플레이</a>
+                <a class="text-link game-guide-link" href="/squish-dodge#guide">공략 보기 <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </article>
+        </div>
+        <p class="catalog-note">게임은 설치 없이 브라우저에서 실행됩니다. 조작과 기록 저장이 궁금하다면 <a href="/faq">FAQ</a>를 확인하세요.</p>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <nav aria-label="사이트 안내">
+          <a href="/">포털 홈</a>
+          <a href="/games" aria-current="page">게임 목록</a>
+          <a href="/faq">FAQ</a>
+          <a href="/devlog">개발 노트</a>
+          <a href="/about">소개</a>
+          <a href="/contact">문의</a>
+          <a href="/privacy">개인정보처리방침</a>
+          <a href="/terms">이용약관</a>
+        </nav>
+        <p>POCKET ARCADE · ocdol.com</p>
+      </div>
+    </footer>
+    <script>
+      (() => {
+        const badge = document.getElementById('best-score');
+        const number = badge.querySelector('strong');
+        const update = () => {
+          let stored;
+          try {
+            stored = localStorage.getItem('squish_dodge_best_score');
+          } catch {
+            // Storage can be disabled without affecting the portal.
+          }
+          const score = Number(stored);
+          badge.hidden = !/^\d+$/.test(stored ?? '') || !Number.isSafeInteger(score);
+          if (!badge.hidden) number.textContent = score.toLocaleString('ko-KR');
+        };
+        update();
+        window.addEventListener('pageshow', event => {
+          if (event.persisted) update();
+        });
+      })();
+    </script>
+  </body>
+</html>

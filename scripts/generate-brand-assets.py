@@ -1,5 +1,7 @@
-"""Generate PNG branding from the included CC0 sprites (Python 3 + Pillow)."""
+"""Generate PNG branding from the OD badge and CC0 sprites (Python 3 + Pillow)."""
 from pathlib import Path
+from xml.etree import ElementTree
+
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,17 +23,34 @@ def pixel_text(canvas, text, xy, scale, color):
     ink = Image.new('RGBA', mask.size, color)
     canvas.alpha_composite(Image.composite(ink, Image.new('RGBA', mask.size), mask), xy)
 
-def main():
-    frog = sprite('frog-idle.png', 32, 32)
-    for size, name in [(64, 'favicon.png'), (180, 'apple-touch-icon.png')]:
-        image = Image.new('RGBA', (size, size), NAVY)
-        border = max(2, size//24)
-        ImageDraw.Draw(image).rectangle((border, border, size-border-1, size-border-1), outline=MINT, width=border)
-        scale = (size-16 if size == 64 else size-32)//max(frog.size)
-        enlarged = frog.resize((frog.width*scale, frog.height*scale), NEAREST)
-        image.alpha_composite(enlarged, ((size-enlarged.width)//2, (size-enlarged.height)//2))
-        image.convert('RGB').save(PUBLIC / name, optimize=True)
+def generate_icons():
+    svg = ElementTree.parse(PUBLIC / 'ocdol-badge.svg').getroot()
+    badge = Image.new('RGBA', (24, 24))
+    draw = ImageDraw.Draw(badge)
+    for rect in svg.findall('{http://www.w3.org/2000/svg}rect'):
+        x = int(rect.attrib['x'])
+        y = int(rect.attrib['y'])
+        width = int(rect.attrib['width'])
+        height = int(rect.attrib['height'])
+        draw.rectangle((x, y, x + width - 1, y + height - 1), fill=rect.attrib['fill'])
+    badge = badge.crop(badge.getbbox())
 
+    for name, size, scale, background in (
+        ('favicon.png', 64, 3, (0, 0, 0, 0)),
+        ('apple-touch-icon.png', 180, 6, '#ffc800'),
+    ):
+        icon = Image.new('RGBA', (size, size), background)
+        enlarged = badge.resize((badge.width * scale, badge.height * scale), NEAREST)
+        icon.alpha_composite(enlarged, ((size - enlarged.width) // 2, (size - enlarged.height) // 2))
+        if name == 'apple-touch-icon.png':
+            icon = icon.convert('RGB')
+        icon.save(PUBLIC / name, optimize=True)
+
+
+def main():
+    generate_icons()
+
+    frog = sprite('frog-idle.png', 32, 32)
     card = Image.new('RGBA', (1200, 630), NAVY)
     bg = Image.open(ASSETS / 'bg.png').convert('RGBA').resize((128, 128), NEAREST)
     for x in range(0, 1200, 128):

@@ -489,7 +489,8 @@ check('v1.3 visibility/blur: stop preview and timer immediately, no background b
 const readSource = name => readFile(new URL(`../${name}`, import.meta.url), 'utf8');
 const origin = 'https://ocdol.com';
 const pageNames = ['faq', 'devlog', 'about', 'contact', 'privacy', 'terms'];
-const routes = { index: '/', ...Object.fromEntries(pageNames.map(name => [name, `/${name}`])) };
+const redirectNames = ['games', 'squish-dodge', ...pageNames];
+const routes = { index: '/', ...Object.fromEntries(redirectNames.map(name => [name, '/' + name])) };
 const pages = Object.fromEntries(await Promise.all(
   [...Object.keys(routes), '404'].map(async name => [name, await readSource(`${name}.html`)]),
 ));
@@ -498,50 +499,132 @@ const [viteSource, robotsSource, sitemapSource, wranglerSource, redirectsSource,
 );
 const canonical = source => source.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
 const anchorLinks = source => [...source.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(match => match[1]);
-const headerLinks = ['/', '/#guide', '/faq', '/devlog', '/about', '/contact'];
-const footerLinks = Object.values(routes);
+const portalNav = ['/', '/games', '/devlog', '/faq', '/about', '/contact'];
+const gameNav = ['/', '/games', '#guide', '/faq', '/devlog', '/about', '/contact'];
+const footerLinks = ['/', '/games', '/faq', '/devlog', '/about', '/contact', '/privacy', '/terms'];
+const staticNav = footerLinks.slice(0, 6);
+const structuredData = source => JSON.parse(source.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
 const issueUrl = 'https://github.com/isum450/squish-dodge/issues';
 
-check('v1.5 static guide: useful source HTML outside app with a single h1', () => {
-  const guide = pages.index.slice(pages.index.indexOf('</main>') + 7);
+const [badgeSvg, badgeDraft, portalStyle] = await Promise.all(
+  ['public/ocdol-badge.svg', 'docs/icon-drafts/b4-od-pixel-emblem.svg', 'src/portal.css'].map(readSource),
+);
+const forbiddenPortalContent = /Coming Soon|CONCEPT|준비 중|AD SLOT|PULSE STACK|NEON RICOCHET|\/src\/main\.ts|id="app"/i;
+
+check('v2.1 badge: keeps the B4 pixel grid and removes the yellow exterior', () => {
+  assert.match(badgeSvg, /viewBox="0 0 24 24" shape-rendering="crispEdges"/);
+  assert.equal(badgeSvg.replace(/\r\n/g, '\n'), badgeDraft.replace(/\r\n/g, '\n')
+    .replace('  <rect width="24" height="24" fill="#ffc800"/>\n', ''));
+});
+
+check('v2.1 home: static center badge, launch to /games and three reading links', () => {
+  const home = pages.index;
+  const hero = home.match(/<section class="hero"[^>]*>([\s\S]+?)<\/section>/)[1];
+  assert.match(home, /<title>ocdol[^<]*<\/title>/);
+  assert.equal((home.match(/<h1[\s>]/gi) ?? []).length, 1);
+  assert.match(hero, /<h1 id="portal-title">ocdol<\/h1>/);
+  assert.match(hero, /<img class="hero-badge" src="\/ocdol-badge\.svg" width="144" height="144" alt="" \/>/);
+  assert.match(hero, /설치 없이 바로 즐기는 작은 웹 게임/);
+  assert.match(hero, /<a class="pixel-button hero-start" href="\/games"><span[^>]*>▶<\/span> 게임 시작하기<\/a>/);
+  assert.match(portalStyle, /\.hero-layout\s*\{[^}]*justify-items: center;/);
+  assert.match(portalStyle, /\.hero-start\s*\{[^}]*min-height: 68px;/);
+  const cards = [...home.matchAll(/<a class="reading-card" href="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(cards, ['/squish-dodge#guide', '/devlog', '/faq']);
+  for (const credit of ['CC0 1.0', 'MIT', 'SIL OFL 1.1']) assert.ok(home.includes(credit));
+  assert.doesNotMatch(home, /id="games"|class="game-card"|squish_dodge_best_score|<img[^>]+src="\/og-card\.png"|<script(?! type="application\/ld\+json">)/i);
+  assert.doesNotMatch(home, forbiddenPortalContent);
+  assert.doesNotMatch(home, /\/src\/(?:style|static-page)\.css/);
+  const website = structuredData(home);
+  assert.equal(website['@type'], 'WebSite');
+  assert.equal(website.name, 'ocdol');
+  assert.equal(website.url, origin + '/');
+});
+
+check('v2.1 game list: one playable card, optional best score and collection metadata', () => {
+  const catalog = pages.games;
+  assert.match(catalog, /<h1>게임 목록<\/h1>/);
+  assert.equal((catalog.match(/<h1[\s>]/gi) ?? []).length, 1);
+  assert.match(catalog, /<a href="\/games" aria-current="page">게임<\/a>/);
+  const games = catalog.match(/<section id="games"[^>]*>([\s\S]+?)<\/section>/)[1];
+  assert.equal((games.match(/class="game-card"/g) ?? []).length, 1);
+  assert.match(games, /NO\. 001[\s\S]+<h2>SQUISH DODGE<\/h2>/);
+  assert.match(games, /<img class="game-cover" src="\/og-card\.png"/);
+  assert.match(games, /class="pixel-button game-play" href="\/squish-dodge"/);
+  assert.match(games, /href="\/squish-dodge#guide">공략 보기/);
+  assert.match(games, /id="best-score"[^>]*\bhidden>/);
+  assert.match(catalog, /localStorage\.getItem\('squish_dodge_best_score'\)/);
+  for (const tag of ['회피 서바이벌', '1판 약 30초~1분', '키보드 · 터치']) assert.ok(games.includes(tag));
+  for (const tag of ['og:type', 'og:title', 'og:description', 'og:image', 'twitter:card', 'twitter:title', 'twitter:description', 'twitter:image']) assert.ok(catalog.includes(tag));
+  assert.doesNotMatch(catalog, forbiddenPortalContent);
+  const collection = structuredData(catalog);
+  assert.equal(collection['@type'], 'CollectionPage');
+  assert.equal(collection.url, origin + '/games');
+  assert.equal(collection.mainEntity['@type'], 'ItemList');
+  assert.deepEqual(collection.mainEntity.itemListElement, [
+    { '@type': 'ListItem', position: 1, name: 'NO. 001 SQUISH DODGE', url: origin + '/squish-dodge' },
+  ]);
+});
+
+check('v2.0 game route: preserved cabinet entry and useful static guide with a single h1', () => {
+  const source = pages['squish-dodge'];
+  const guide = source.slice(source.indexOf('</main>') + 7);
   for (const word of ['SQUISH DODGE란?', '조작 방법', '장애물 5종', '점수 &amp;', 'Changelog', 'Rock Head', 'Blocks', 'Spike Head', 'Saw', 'Spiked Ball', '10점/초', 'CLOSE CALL(+25)', '128→136→144→152', 'Space / Enter', '멀티터치', '가장 나중']) assert.ok(guide.includes(word), word);
   assert.ok(guide.replace(/<[^>]+>/g, '').replace(/\s/g, '').length >= 1000);
-  assert.match(guide, /<strong>v1\.5<\/strong>/);
-  assert.match(pages.index, /<main[^>]+id="app"[^>]*><\/main>/);
-  assert.equal((pages.index.match(/<h1[\s>]/gi) ?? []).length, 1);
-  const structuredData = JSON.parse(pages.index.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
-  assert.equal(structuredData['@type'], 'VideoGame');
-  assert.equal(structuredData.url, origin + '/');
-  assert.equal(structuredData.image, origin + '/og-card.png');
-  assert.ok(pages.index.includes(`name="twitter:image" content="${origin}/og-card.png"`));
+  assert.match(guide, /<article id="guide"/);
+  assert.match(guide, /<strong>v2\.0<\/strong>/);
+  assert.match(source, /<main[^>]+id="app"[^>]*><\/main>/);
+  assert.match(source, /<script type="module" src="\/src\/main\.ts"><\/script>/);
+  assert.equal((source.match(/<h1[\s>]/gi) ?? []).length, 1);
+  const game = structuredData(source);
+  assert.equal(game['@type'], 'VideoGame');
+  assert.equal(game.url, origin + '/squish-dodge');
+  assert.equal(game.image, origin + '/og-card.png');
 });
-check('v1.5 navigation: eight pages share root-absolute links and static assets', () => {
-  const internalPaths = new Set([...headerLinks, ...footerLinks]);
+
+check('v2.1 navigation: ten pages use root-absolute clean routes and valid fragments', () => {
+  const pagesByRoute = new Map(Object.entries(routes).map(([name, path]) => [path, pages[name]]));
   for (const [name, source] of Object.entries(pages)) {
-    assert.match(source, /<title>[^<]*SQUISH DODGE[^<]*<\/title>/, name);
     const headers = [...source.matchAll(/<header class="site-header(?: site-header--home)?">([\s\S]*?)<\/header>/g)];
-    assert.equal(headers.length, 1, `${name} site header`);
-    assert.match(headers[0][1], /aria-label="POCKET ARCADE 홈"/, name);
-    assert.match(headers[0][1], /aria-hidden="true">●<\/span><span class="brand-name">POCKET ARCADE<\/span>/, name);
-    assert.deepEqual(anchorLinks(headers[0][1]), headerLinks, name);
+    assert.equal(headers.length, 1, name + ' site header');
+    assert.match(headers[0][1], /aria-label="ocdol 홈"/, name);
+    assert.match(headers[0][1], /<img class="brand-badge" src="\/ocdol-badge\.svg" width="24" height="24" alt="" \/><span class="brand-name">ocdol<\/span>/, name);
+    const isPortal = name === 'index' || name === 'games';
+    const expectedNav = isPortal ? portalNav : name === 'squish-dodge' ? gameNav : staticNav;
+    assert.deepEqual(anchorLinks(headers[0][1]), expectedNav, name);
     const footers = [...source.matchAll(/<footer class="site-footer">([\s\S]*?)<\/footer>/g)];
-    assert.equal(footers.length, 1, `${name} site footer`);
+    assert.equal(footers.length, 1, name + ' site footer');
     assert.deepEqual(anchorLinks(footers[0][1]), footerLinks, name);
     for (const href of anchorLinks(source)) {
       if (href.startsWith('mailto:')) continue;
       if (/^https?:\/\//.test(href) && new URL(href).origin !== origin) continue;
-      assert.ok(internalPaths.has(href), `${name}: unexpected internal link ${href}`);
+      const [path, fragment] = href.split('#');
+      const target = href.startsWith('#') ? source : pagesByRoute.get(path);
+      assert.ok(target, name + ': unexpected internal link ' + href);
+      if (fragment) assert.ok(target.includes('id="' + fragment + '"'), name + ': missing fragment ' + href);
     }
-    for (const asset of ['/favicon.png', '/apple-touch-icon.png', '/src/static-page.css']) assert.ok(source.includes(`href="${asset}"`), `${name}: ${asset}`);
-    if (name !== 'index') assert.doesNotMatch(source, /<script\b/i, name);
+    const stylesheet = isPortal ? '/src/portal.css' : '/src/static-page.css';
+    const head = source.match(/<head>([\s\S]+?)<\/head>/)[1];
+    for (const link of [
+      '<link rel="icon" type="image/svg+xml" href="/ocdol-badge.svg" />',
+      '<link rel="icon" type="image/png" href="/favicon.png" />',
+      '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
+      '<link rel="stylesheet" href="' + stylesheet + '" />',
+    ]) assert.ok(head.includes(link), name + ': ' + link);
+    if (pageNames.includes(name) || name === '404') {
+      assert.match(source, /<a class="back-link" href="\/">← 포털로 돌아가기<\/a>/, name);
+      assert.doesNotMatch(source, /<script\b/i, name);
+    }
     if (name === '404') {
       assert.ok(source.includes('name="robots" content="noindex"'));
       assert.equal(canonical(source), undefined);
+      assert.match(source, /<li><a href="\/games">게임 목록<\/a><\/li>/);
+      assert.match(source, /<li><a href="\/squish-dodge">SQUISH DODGE 플레이하기<\/a><\/li>/);
       continue;
     }
     assert.equal(canonical(source), origin + routes[name], name);
-    assert.ok(source.includes(`property="og:url" content="${origin + routes[name]}"`), name);
-    assert.ok(source.includes(`property="og:image" content="${origin}/og-card.png"`), name);
+    assert.ok(source.includes('property="og:url" content="' + origin + routes[name] + '"'), name);
+    assert.ok(source.includes('property="og:image" content="' + origin + '/og-card.png"'), name);
+    if (isPortal || name === 'squish-dodge') assert.ok(source.includes('name="twitter:image" content="' + origin + '/og-card.png"'), name);
   }
 });
 check('v1.5 trust and content pages: public contacts, privacy disclosures and original guides', () => {
@@ -568,16 +651,16 @@ check('v1.5 trust and content pages: public contacts, privacy disclosures and or
   for (const word of ['자주 묻는 질문', '멀티터치', 'CLOSE CALL(+25)', 'localStorage']) assert.ok(pages.faq.includes(word), word);
   for (const word of ['개발 노트', 'GROUND_Y = 356', '0.9초', 'Web Audio API']) assert.ok(pages.devlog.includes(word), word);
 });
-check('v1.5 game navigation: inert only while playing, no duplicate masthead or h1', () => {
+check('v2.1 game navigation: inert only while playing, no duplicate masthead or h1', () => {
   assert.doesNotMatch(mainSource, /masthead|<h1[\s>]/i);
   assert.doesNotMatch(styleSource, /\.masthead/);
   assert.match(mainSource, /class="game-logo" role="heading" aria-level="2"/);
-  assert.match(mainSource, /settings-credits">v1\.5 · Pixel Adventure 1 \(CC0\) · Galmuri \(OFL\)/);
+  assert.match(mainSource, /settings-credits">v2\.1 · Pixel Adventure 1 \(CC0\) · Galmuri \(OFL\)/);
   assert.ok(mainSource.includes("'.site-header, .guide-jump'"));
   assert.match(mainSource, /if \(lastMode !== game\.mode\) \{[\s\S]+const playing = game\.mode === 'playing';/);
   assert.match(mainSource, /for \(const element of pageNavigation\) \{\s+element\.inert = playing;\s+if \(playing\) element\.dataset\.playing = 'true';\s+else delete element\.dataset\.playing;/);
 });
-check('v1.5 build and SEO: root Vite base, eight inputs, and sitemap matching seven canonicals', () => {
+check('v2.1 build and SEO: ten Vite inputs and nine sitemap canonicals', () => {
   const ast = ts.createSourceFile('vite.config.ts', viteSource, ts.ScriptTarget.Latest, true);
   const properties = [];
   function visit(node) { if (ts.isPropertyAssignment(node)) properties.push(node); ts.forEachChild(node, visit); }
@@ -588,19 +671,25 @@ check('v1.5 build and SEO: root Vite base, eight inputs, and sitemap matching se
   const rollup = build.initializer.properties.find(p => p.name.getText(ast) === 'rollupOptions');
   const input = rollup?.initializer.properties.find(p => p.name.getText(ast) === 'input');
   assert.ok(input && ts.isObjectLiteralExpression(input.initializer));
-  assert.deepEqual(input.initializer.properties.map(p => p.initializer.text).sort(), Object.keys(pages).map(name => `${name}.html`).sort());
+  assert.deepEqual(Object.fromEntries(input.initializer.properties.map(p => [p.name.getText(ast), p.initializer.text])), {
+    main: 'index.html',
+    games: 'games.html',
+    squishDodge: 'squish-dodge.html',
+    ...Object.fromEntries(pageNames.map(name => [name, name + '.html'])),
+    notFound: '404.html',
+  });
   assert.match(robotsSource, /^User-agent: \*$/m);
   assert.match(robotsSource, /^Allow: \/$/m);
   assert.ok(robotsSource.split(/\r?\n/).includes(`Sitemap: ${origin}/sitemap.xml`));
   assert.match(sitemapSource, /^<\?xml version="1.0" encoding="UTF-8"\?>/);
   assert.match(sitemapSource, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
   const sitemapEntries = [...sitemapSource.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>\s*<\/url>/g)];
-  assert.equal((sitemapSource.match(/<url>/g) ?? []).length, 7);
+  assert.equal((sitemapSource.match(/<url>/g) ?? []).length, 9);
   assert.deepEqual(sitemapEntries.map(match => match[1]).sort(), Object.keys(routes).map(name => canonical(pages[name])).sort());
-  assert.ok(sitemapEntries.every(match => match[2] === '2026-12-10'));
+  assert.ok(sitemapEntries.every(match => match[2] === '2026-12-12'));
   assert.match(sitemapSource.trim(), /<\/urlset>$/);
 });
-check('v1.5 Workers Static Assets: custom 404 and 301 redirects for legacy HTML paths', () => {
+check('v2.1 Workers Static Assets: custom 404 and eight legacy 301 redirects', () => {
   const { config, error } = ts.parseConfigFileTextToJson('wrangler.jsonc', wranglerSource);
   assert.equal(error, undefined);
   assert.equal(config.name, 'squish-dodge');
@@ -611,6 +700,6 @@ check('v1.5 Workers Static Assets: custom 404 and 301 redirects for legacy HTML 
     not_found_handling: '404-page',
   });
   const redirects = redirectsSource.trim().split(/\r?\n/).map(line => line.trim().split(/\s+/).join(' '));
-  assert.deepEqual(redirects.sort(), pageNames.map(name => `/${name}.html /${name} 301`).sort());
+  assert.deepEqual(redirects.sort(), redirectNames.map(name => `/${name}.html /${name} 301`).sort());
 });
 console.log(`${checks} verification groups passed`);

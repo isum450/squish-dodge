@@ -1,6 +1,6 @@
 # SQUISH DODGE — 게임 기획서 (GDD)
 
-> **버전**: v1.5 (`ocdol.com` 커스텀 도메인 전환 · 클린 URL/404 배포 정합성 · 단일 36px 상단 헤더 · `/contact` 및 애드센스 대응 보강)  
+> **버전**: v2.1 (`ocdol.com` OD 픽셀 배지 대표 심볼 · 초심플 타이틀 홈 `/` → 게임 목록 `/games` → 게임 플레이 `/squish-dodge`)  
 > **장르**: 레트로 픽셀 아케이드 · 변형 회피 서바이벌  
 > **플랫폼**: 정적 웹 (PC 키보드 + 모바일 터치) / Cloudflare Workers Static Assets 배포 (`https://ocdol.com`)  
 > **목표**: 첫 웹 게임 제작 및 실제 배포까지 완주할 수 있는 작고 완성도 높은 스몰스케일 아케이드 게임
@@ -219,6 +219,31 @@
      - 홈에서는 헤더 폭을 캐비닛(`min(100%, 486px)`, 낮은 PC `max-height: 780px`에서 `380px`, 모바일 `100%`)에 맞추고, `360px` 이하에서는 브랜드 텍스트를 숨기고 점 아이콘+`aria-label`만 남겨 1줄을 유지합니다. 링크 터치 높이는 `32px` 이상 확보합니다.
      - `playing` 상태에서는 `.site-header`와 `.guide-jump`를 `inert` + 흐림 처리해 플레이 중 오클릭·이탈을 차단하고, `title`/`paused`/`over`에서 복원합니다.
      - 홈의 정적 `<h1>`은 문서 전체에서 단일 `<h1>`으로 유지합니다(게임 오버레이 로고는 `role="heading" aria-level="2"`).
+8. **POCKET ARCADE 심플 포털 개편 (v2.0)**:
+   - **라우팅 분리 (`base: '/'`, 멀티페이지 9종)**:
+     - `/` (`index.html`): **POCKET ARCADE 포털 메인** — 시작 버튼 + 현재 플레이 가능한 게임 리스트 + 간결한 읽을거리·소개·푸터.
+     - `/squish-dodge` (`squish-dodge.html`): **NO. 001 SQUISH DODGE 게임 플레이 + 하단 상세 플레이 가이드** (기존 `#app`, `src/main.ts`, `ASSET_MANIFEST` 상대 경로 `./assets/pixel-adventure/...`와 5개 뷰포트 무잘림·`playing` 중 헤더 `inert` 100% 유지).
+     - 기존 정적 페이지(`/faq`, `/devlog`, `/about`, `/contact`, `/privacy`, `/terms`, `404.html`)의 가이드 링크는 `/squish-dodge#guide`로, 홈 복귀는 `/` 포털 메인으로 연결합니다.
+     - `public/sitemap.xml`은 8개 클린 URL(`/`, `/squish-dodge`, `/faq`, `/devlog`, `/about`, `/contact`, `/privacy`, `/terms`)로 갱신하고, `public/_redirects`에 `/squish-dodge.html /squish-dodge 301`을 추가합니다.
+   - **메인(`/`) 디자인 및 동선 (`AGENTS.md` 4장 레퍼런스 기반)**:
+     - **레퍼런스 톤**: Playdate Catalog(옐로우 `#ffc800` + 1-bit 잉크 `#111318` + 명확한 카드 위계), PICO-8 BBS(정사각 픽셀 커버·즉시 진입), NES.css(픽셀 베젤·입체 버튼), Pixelarticons(MIT), `Pixel Adventure 1`(CC0 실제 `/og-card.png`·스프라이트), Galmuri·IBM Plex Sans KR(SIL OFL 1.1)을 **심플하고 간결한 길이**로 재해석합니다.
+     - **1단: 심플 히어로 + 시작 버튼**: 포털 타이틀(`<h1>`), 짧은 소개, 대표 게임 **`▶ 바로 시작하기`** 버튼(`/squish-dodge`) + `게임 목록 ↓`(`#games`) 보조 링크, 우측(모바일 하단)에 실제 `og-card.png` 픽셀 카트리지 비주얼.
+     - **2단: 현재 게임 리스트 (`#games`)**: **실제로 플레이 가능한 게임만 표시**하며 가짜 게임 카드·"Coming Soon"·"CONCEPT"·"준비 중" 문구를 넣지 않습니다. 현재는 **NO. 001 SQUISH DODGE** 카드를 표시하고(클릭 시 `/squish-dodge` 진입, `localStorage` `squish_dodge_best_score` 존재 시 내 최고 기록 배지 표시, 공략 바로가기 `/squish-dodge#guide`), 추후 NO. 002+ 추가 시 동일 그리드에 바로 확장되는 구조로 설계합니다.
+     - **3단: 간결한 애드센스 대응 정적 콘텐츠 & 7링크 푸터**: 핵심 공략·개발 노트·FAQ 요약 카드(`/squish-dodge#guide`, `/devlog`, `/faq`) + 짧은 포털 소개 + 7링크 공용 푸터(`/`, `/faq`, `/devlog`, `/about`, `/contact`, `/privacy`, `/terms`). 실제 서비스 화면이므로 가짜 `AD SLOT` 점선 박스는 표시하지 않습니다.
+9. **`ocdol.com` OD 픽셀 배지 & 타이틀 홈 `/` → `/games` 분리 (v2.1)**:
+   - **대표 브랜드 아이콘 (`OD 픽셀 배지`, B4 시안 채택)**:
+     - `docs/icon-drafts/b4-od-pixel-emblem.svg`를 투명 배경 24×24 정밀 픽셀 SVG(`public/ocdol-badge.svg`)로 정식 자산화하고, 동일한 OD 픽셀 배지를 기반으로 `public/favicon.png`(64×64)와 `public/apple-touch-icon.png`(180×180)도 픽셀 보간 없이 선명하게 갱신합니다.
+     - 전 페이지 상단 헤더의 브랜드 마크를 `[OD 픽셀 배지] ocdol`로 통일합니다.
+   - **3단계 탐색 동선 (`/` → `/games` → `/squish-dodge`, 멀티페이지 10종)**:
+     - **`/` (`index.html`) — 초심플 타이틀 홈**:
+       - 첫 화면(Playdate 옐로우 `#ffc800`)에는 큰 배너 제목이나 게임 캡처 이미지를 넣지 않고, **중앙에 큼직한 `OD 픽셀 배지` 아이콘 + 간결한 `<h1>` 브랜드 라벨(`ocdol`)과 짧은 한 줄 소개 + 중앙 대형 `▶ 게임 시작하기` 버튼(`/games`)**만 깔끔하게 배치합니다.
+       - 스크롤 아래쪽(크림 `#f6f4ec`)에는 애드센스 심사용 간결한 **읽을거리 3카드**(`플레이 가이드` `/squish-dodge#guide`, `개발 노트` `/devlog`, `FAQ` `/faq`)와 짧은 **ocdol 소개·라이선스 크레딧**, 공용 푸터를 유지합니다. 게임 목록 카드는 `/`에 두지 않습니다.
+     - **`/games` (`games.html`) — 게임 목록 페이지 신설**:
+       - `▶ 게임 시작하기`를 눌렀을 때 진입하는 게임 선택 로비(`<h1>게임 목록</h1>`).
+       - 실제 플레이 가능한 게임만 노출(**NO. 001 SQUISH DODGE** 카드: `/og-card.png`, 장르·1판 시간·조작 태그, `localStorage` 최고 기록 배지, 클릭/플레이 버튼으로 `/squish-dodge` 진입, 공략 `/squish-dodge#guide`). 향후 NO. 002+ 추가 시 자동 확장되는 반응형 그리드, 미구현/Coming Soon/가짜 광고 슬롯 0건.
+     - **`/squish-dodge` (`squish-dodge.html`)**: 기존 SQUISH DODGE 게임 캐비닛 + 5종 장애물 가이드 100% 유지(상단 헤더의 `게임` 링크를 `/games`로 연결).
+   - **SEO · 배포 정합성**:
+     - `vite.config.ts` 10개 입력(`games.html` 추가), `public/sitemap.xml` 9개 클린 URL(`/games` 추가), `public/_redirects` 8개 `301` 규칙(`/games.html /games 301` 추가).
 
 ---
 
@@ -262,3 +287,5 @@
 - [ ] `index.html` 하단 정적 HTML 콘텐츠, 필수 정적 페이지(`privacy.html`, `terms.html`, `about.html`), `robots.txt`/`sitemap.xml`이 멀티페이지 빌드(`dist/`)에 포함되고 데스크톱·모바일에서 깨짐 없이 탐색 가능하다.
 - [ ] 새 GitHub 저장소(`isum450/squish-dodge`)가 생성되고 최신 빌드 통과 상태의 프로젝트가 깔끔하게 푸시된다.
 - [ ] v1.5: `https://ocdol.com` 도메인 통일, `base: '/'`·루트 절대 클린 URL·`wrangler.jsonc`(`404-page`)·`public/_redirects`, `/contact`·보강된 `/privacy`, 단일 36px 상단 헤더(`playing` 중 `inert`, 5개 뷰포트 캐비닛 무잘림), 중첩 404 정상 표시 및 `npm run typecheck`·`npm test`·`npm run build` 전체 통과.
+- [ ] v2.0: `/` POCKET ARCADE 심플 포털(시작 버튼 → 현재 게임 리스트 → `/squish-dodge` 진입, Playdate·PICO-8·NES.css 톤, 미구현/Coming Soon 0건, 가짜 AD SLOT 0건)과 `/squish-dodge` 게임 페이지 분리, 9개 Vite 입력·8개 사이트맵 URL·301 리디렉션, 데스크톱·모바일 0px 넘침 및 전체 자동 테스트 통과.
+- [ ] v2.1: `public/ocdol-badge.svg`(OD 픽셀 배지) 및 `favicon.png`/`apple-touch-icon.png` 통일, `/` 초심플 타이틀 홈(중앙 대표 아이콘 + 대형 `▶ 게임 시작하기` → `/games`)과 `/games` 게임 목록 페이지 분리, 10개 Vite 입력·9개 사이트맵 URL·8개 301 리디렉션, 전 페이지 0px 넘침 및 전체 테스트 통과.

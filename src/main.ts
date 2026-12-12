@@ -48,7 +48,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
           <div class="settings-row"><label for="setting-touch">터치 패드 <small>TOUCH PAD</small></label><button id="setting-touch" class="setting-toggle">AUTO</button></div>
           <div class="settings-row reset-row"><span>최고 기록</span><button id="reset-record" class="secondary danger">RESET RECORD</button></div>
           <button id="close-settings" class="secondary close-settings">CLOSE <span>ESC</span></button>
-          <p class="settings-credits">v1.5 · Pixel Adventure 1 (CC0) · Galmuri (OFL)</p>
+          <p class="settings-credits">v2.1 · Pixel Adventure 1 (CC0) · Galmuri (OFL)</p>
         </div>
       </div>
       <div class="floor-caption" aria-hidden="true">SQUASH. STRETCH. SURVIVE.</div>
