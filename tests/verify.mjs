@@ -147,9 +147,10 @@ check('500 seeded 3-minute runs: natural entry, gate/drop clearance, reservation
       for (const r of spawner.reservations) { if (!ids.has(r)) { ids.add(r); reservations.push(r); } }
       for (const o of obstacles) {
         seen.add(o.kind);
-        const horizontal = o.vx !== 0;
+        const horizontal = o.kind === 'low' || o.kind === 'high';
         if (!horizontal) assert.ok(Math.abs(o.y + o.h - 36) < 1e-9);
-        assert.ok(o.warning >= (horizontal ? .55 : .45) && o.warning <= (horizontal ? .75 : .60));
+        if (o.kind === 'slant') assert.ok(o.warning >= .55 && o.warning <= .70 && time >= 45);
+        else assert.ok(o.warning >= (horizontal ? .55 : .45) && o.warning <= (horizontal ? .75 : .60));
         if (horizontal) { assert.equal(o.h, 16); assert.ok(Math.abs(o.vx) >= 185 && Math.abs(o.vx) <= 310); }
         if (o.kind === 'low') { assert.ok(time >= 8); assert.equal(o.y, 320); }
         if (o.kind === 'high') { assert.ok(time >= 35); assert.equal(o.y, 302); }
@@ -186,7 +187,8 @@ check('500 seeded 3-minute runs: natural entry, gate/drop clearance, reservation
       assert.ok(a.end + .9 <= b.start || b.end + .9 <= a.start); pairs++;
     }
   }
-  Math.random = nativeRandom; assert.equal(seen.size, 5);
+  Math.random = nativeRandom;
+  assert.deepEqual(seen, new Set(['drop', 'gate', 'heavy', 'low', 'high', 'slant']));
   assert.ok(gates > 1000 && blockComparisons > 1000);
   console.log(`  ${pairs} cross-pattern interval pairs, ${gates} gates, ${blockComparisons} active-block clearance checks verified`);
 });
@@ -660,8 +662,10 @@ check('v1.5 trust and content pages: public contacts, privacy disclosures and or
 check('v2.1 game navigation: inert only while playing, no duplicate masthead or h1', () => {
   assert.doesNotMatch(mainSource, /masthead|<h1[\s>]/i);
   assert.doesNotMatch(styleSource, /\.masthead/);
-  assert.match(mainSource, /class="game-logo" role="heading" aria-level="2"/);
-  assert.match(mainSource, /settings-credits">v2\.1 · Pixel Adventure 1 \(CC0\) · Galmuri \(OFL\)/);
+  assert.match(mainSource, /<p class="game-logo sr-only" role="heading" aria-level="2">SQUISH DODGE<\/p>/);
+  assert.match(mainSource, /if \(event\.code === 'Enter' \|\| event\.code === 'Space'\) event\.stopPropagation\(\);/);
+  assert.deepEqual(styleSource.match(/#app\s*\{[^}]*\}/g), ['#app { flex-shrink: 0; }']);
+  assert.match(mainSource, /settings-credits">v2\.2 · Pixel Adventure 1 \(CC0\) · Galmuri \(OFL\)/);
   assert.ok(mainSource.includes("'.site-header, .guide-jump'"));
   assert.match(mainSource, /if \(lastMode !== game\.mode\) \{[\s\S]+const playing = game\.mode === 'playing';/);
   assert.match(mainSource, /for \(const element of pageNavigation\) \{\s+element\.inert = playing;\s+if \(playing\) element\.dataset\.playing = 'true';\s+else delete element\.dataset\.playing;/);
@@ -692,7 +696,9 @@ check('v2.1 build and SEO: ten Vite inputs and nine sitemap canonicals', () => {
   const sitemapEntries = [...sitemapSource.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>\s*<\/url>/g)];
   assert.equal((sitemapSource.match(/<url>/g) ?? []).length, 9);
   assert.deepEqual(sitemapEntries.map(match => match[1]).sort(), Object.keys(routes).map(name => canonical(pages[name])).sort());
-  assert.ok(sitemapEntries.every(match => match[2] === '2026-12-12'));
+  for (const [, url, lastmod] of sitemapEntries) {
+    assert.equal(lastmod, url === origin + '/squish-dodge' ? '2026-12-18' : '2026-12-12', url);
+  }
   assert.match(sitemapSource.trim(), /<\/urlset>$/);
 });
 check('v2.1 Workers Static Assets: custom 404 and eight legacy 301 redirects', () => {
@@ -707,5 +713,892 @@ check('v2.1 Workers Static Assets: custom 404 and eight legacy 301 redirects', (
   });
   const redirects = redirectsSource.trim().split(/\r?\n/).map(line => line.trim().split(/\s+/).join(' '));
   assert.deepEqual(redirects.sort(), redirectNames.map(name => `/${name}.html /${name} 301`).sort());
+});
+
+// v2.2. Exercise the real engine with a controlled local calendar and storage.
+const { mulberry32, todayDateKey, dailySeedFromDate } = await import(new URL('rng.js', output));
+const { Meta, rankForScore, nextGoal } = await import(new URL('meta.js', output));
+const { Scene, THEMES, chooseTheme, drawTitle, PALETTES, luminance, contrastRatio } = await import(new URL('scene.js', output));
+const { ACHIEVEMENTS, RANKS, SKINS, MORPH_SECONDS, WIDTH, HUD_HEIGHT, COLORS } = await import(new URL('constants.js', output));
+const almost = (a, b) => assert.ok(Math.abs(a - b) < 1e-7, `${a} ≠ ${b}`);
+function run({ mode = 'classic', sound = {}, meta = new Meta(memoryStore(), () => '2026-12-17') } = {}) {
+  const input = { shape: 'NORMAL', direction: 0, clear() { this.shape = 'NORMAL'; this.direction = 0; } };
+  const game = new Engine(input, { ...audio, ...sound }, meta);
+  game.start(mode);
+  game.spawner.update = () => [];
+  game.spawner.spawnOrb = () => undefined;
+  return game;
+}
+function pose(game, shape) {
+  game.input.shape = shape;
+  const { w, h } = SHAPES[shape];
+  Object.assign(game.player, { shape, w, h, fromW: w, fromH: h, morph: 1 });
+}
+const orbAt = (kind, x = 154) => ({ kind, x, y: kind === 'high_star' ? 300 : 344, w: 12, h: 12, life: 6.5 });
+
+check('v2.2 Mulberry32 reference sequence, local midnight and unsigned day hashes', () => {
+  const rng = mulberry32(1);
+  assert.deepEqual(Array.from({ length: 4 }, () => rng() * 2 ** 32), [2693262067, 11749833, 2265367787, 4213581821]);
+  assert.equal(todayDateKey(new Date(2026, 0, 9, 0, 0, 1)), '2026-01-09');
+  assert.equal(todayDateKey(new Date(2026, 11, 31, 23, 59, 59)), '2026-12-31');
+  const hashes = Array.from({ length: 366 }, (_, day) => dailySeedFromDate(todayDateKey(new Date(2028, 0, 1 + day))));
+  assert.equal(new Set(hashes).size, 366);
+  assert.ok(hashes.every(v => (v >>> 0) === v));
+});
+
+check('v2.2 start selects all four CLASSIC themes, DAILY is fixed per local date with no global RNG draw', () => {
+  const nativeRandom = Math.random, seen = new Set(), daily = new Set();
+  try {
+    for (const n of [0, 0.25, 0.5, 0.75, 0.99999]) {
+      Math.random = () => n;
+      const game = run();
+      seen.add(game.theme);
+      assert.equal(game.theme, THEMES[Math.floor(n * 4)]);
+    }
+    Math.random = () => { throw Error('DAILY must use isolated streams'); };
+    for (let day = 1; day <= 32; day++) {
+      const date = todayDateKey(new Date(2026, 0, day));
+      const meta = new Meta(memoryStore(), () => date);
+      const game = run({ mode: 'daily', meta });
+      daily.add(game.theme); assert.equal(game.theme, chooseTheme('daily', date));
+      game.mode = 'over'; wallTime += 401; game.start();
+      assert.equal(game.theme, chooseTheme('daily', date));
+    }
+  } finally { Math.random = nativeRandom; }
+  assert.deepEqual(seen, new Set(['city', 'ruins', 'grid', 'forest'])); assert.deepEqual(daily, seen);
+});
+
+check('v2.2 same-day 180s replay matches obstacles and orbs even with unrelated scene and bonus draws', () => {
+  const replay = (date, noise, withOrbs = true) => {
+    const engine = new Engine(new Input(), audio, new Meta(memoryStore(), () => date));
+    engine.start('daily');
+    const hazards = [], orbs = [];
+    let active = [];
+    for (let frame = 0; frame < 180 * 60; frame++) {
+      const t = frame / 60, x = 160 + Math.sin(t * 1.2) * 130;
+      if (noise && frame % 7 === 0) { chooseTheme('classic', date); chooseTheme('daily', date); Math.random(); }
+      const spawned = engine.spawner.update(t, x, active);
+      if (spawned.length) hazards.push([frame, JSON.stringify(spawned)]);
+      active.push(...spawned);
+      if (withOrbs) {
+        const orb = engine.spawner.spawnOrb(t, x, active);
+        if (orb) orbs.push([frame, orb]);
+      }
+      for (const o of active) {
+        if (o.warning > 0) o.warning -= 1 / 60;
+        else { o.x += o.vx / 60; o.y += o.vy / 60; }
+      }
+      active = active.filter(o => o.y < 405 && o.x > -100 && o.x < 420 && (o.kind !== 'slant' || o.y + o.h < GROUND_Y));
+    }
+    return { hazards, orbs };
+  };
+  const a = replay('2026-12-17', false);
+  assert.deepEqual(a, replay('2026-12-17', true));
+  assert.deepEqual(a.hazards, replay('2026-12-17', true, false).hazards);
+  const next = replay('2026-12-18', false);
+  assert.notDeepEqual(a.hazards, next.hazards); assert.notDeepEqual(a.orbs, next.orbs);
+  assert.ok(a.hazards.length > 100 && a.orbs.length > 15);
+});
+
+function forceSlant(x, time = 45, roll = 0.1) {
+  const spawner = new Spawner(() => roll);
+  spawner.nextGate = spawner.nextHorizontal = Infinity;
+  return spawner.update(time, x, [])[0];
+}
+function verifySlant(o, time, playerX) {
+  assert.ok(time >= 45);
+  assert.equal(o.kind, 'slant'); assert.equal(o.w, 24); assert.equal(o.h, 24); assert.equal(o.y, 12);
+  const start = o.x + 12, target = Math.min(296, Math.max(24, playerX));
+  assert.equal(o.targetX, target); almost(o.startCenterX, start);
+  assert.ok(start >= 20 && start <= 300);
+  const offset = Math.abs(start - target);
+  assert.ok(offset >= 70 && offset <= 125);
+  assert.ok(o.warning >= .55 && o.warning <= .70);
+  almost(o.vy, (115 + 115 * Math.min(time / 60, 1)) * .85);
+  const flight = (356 - 12 - 24) / o.vy;
+  assert.ok(Math.abs(o.vx) >= 45 && Math.abs(o.vx) <= 95);
+  almost(start + o.vx * flight, target);
+  almost(o.minX, Math.min(start, target) - 12); almost(o.maxX, Math.max(start, target) + 12);
+  assert.ok(o.minX >= 8 && o.maxX <= 312);
+}
+check('v2.2 slant locks at telegraph, follows one line despite player reversal and lands exactly on the bracket', () => {
+  assert.notEqual(forceSlant(160, 44.999).kind, 'slant');
+  for (const t of [45, 57, 60, 90, 175]) for (const x of [0, 7, 24, 85, 160, 273, 296, 313, 320]) {
+    for (const roll of [0, .07, .21]) verifySlant(forceSlant(x, t, roll), t, x);
+  }
+  const game = run(), o = forceSlant(160);
+  game.obstacles = [o];
+  const initialX = o.x, locked = o.targetX;
+  for (let frame = 0; frame < 480 && game.obstacles.length; frame++) {
+    game.player.x = frame < 100 ? 300 : 25;
+    game.update(1 / 120);
+    assert.equal(o.targetX, locked);
+    if (o.warning > 0) { assert.equal(o.x, initialX); assert.equal(o.y, 12); }
+    almost(o.x, initialX + (o.y - 12) * o.vx / o.vy);
+  }
+  assert.equal(game.mode, 'playing'); assert.equal(game.obstacles.length, 0);
+  assert.equal(o.x + 12, 160); assert.equal(o.y + 24, GROUND_Y);
+});
+
+check('v2.2 gate rejects a swept diagonal footprint and suppresses all drops through end + 0.3s', () => {
+  const a = new Spawner(() => .01);
+  a.nextHorizontal = a.nextVertical = Infinity;
+  const slant = { ...forceSlant(98), x: 201, minX: 86, maxX: 225 };
+  assert.equal(a.update(45, 160, [slant]).length, 0);
+  assert.equal(a.nextGate, 45.25); assert.equal(a.reservations.length, 0);
+  const b = new Spawner(() => .01);
+  b.nextGate = b.nextHorizontal = Infinity;
+  assert.ok(b.reserve('gate', 47, 48));
+  for (const t of [45, 47, 48, 48.299]) assert.equal(b.update(t, 160, []).length, 0);
+  assert.equal(b.update(48.301, 160, [])[0].kind, 'slant');
+});
+
+check('v2.2 500 × 180s at 120Hz: locked landings, full corridors, pincer reservations and 0.9s separation', () => {
+  let shots = 0, impacts = 0, gates = 0, swept = 0, pincer = 0, single = 0, high = 0, pairs = 0;
+  const dt = 1 / 120;
+  for (let seed = 1; seed <= 500; seed++) {
+    const s = new Spawner(mulberry32(seed)), intervals = [];
+    let active = [], holdUntil = 0;
+    // Close out the final in-flight projectiles without scheduling new waves.
+    for (let frame = 0; frame < 184 * 120; frame++) {
+      const time = frame / 120, playerX = 160 + Math.sin(time + seed) * 153;
+      const wave = time < 180 ? s.update(time, playerX, active) : [];
+      if (wave.length) {
+        const gate = wave.filter(o => o.kind === 'gate');
+        if (gate.length) {
+          gates++;
+          const gapIndex = gate.findIndex((o, i) => i > 0 && o.x - gate[i - 1].x - gate[i - 1].w > 1);
+          assert.ok(gapIndex > 0);
+          const left = gate[gapIndex - 1].x + gate[gapIndex - 1].w, right = gate[gapIndex].x;
+          for (const b of active) {
+            if (!['slant', 'drop', 'heavy'].includes(b.kind)) continue;
+            let min = b.x, max = b.x + b.w;
+            if (b.kind === 'slant') {
+              min = Math.min(b.startCenterX, b.targetX) - 12; max = Math.max(b.startCenterX, b.targetX) + 12;
+              swept++;
+            }
+            assert.ok(max + 6 <= left + 1e-8 || min - 6 >= right - 1e-8);
+          }
+          const g = gate[0], start = time + g.warning + (296 - g.y - g.h) / g.vy;
+          const end = time + g.warning + (356 - g.y) / g.vy + 1 / 30;
+          const reservation = s.reservations.find(r => r.kind === 'gate' && Math.abs(start - r.start) < 1e-8);
+          assert.ok(reservation); almost(reservation.end, end);
+          intervals.push(reservation);
+          holdUntil = end + .3;
+        }
+        const flyers = wave.filter(o => o.kind === 'low' || o.kind === 'high');
+        if (flyers.length) {
+          const first = flyers[0], start = time + first.warning;
+          const reserved = s.reservations.filter(r => r.kind === 'low' && Math.abs(start - r.start) < 1e-8);
+          assert.equal(reserved.length, 1);
+          almost(reserved[0].end, start + 348 / Math.abs(first.vx) + 1 / 30);
+          intervals.push(reserved[0]);
+          if (flyers.length > 1) {
+            assert.ok(time >= 40); assert.equal(flyers.length, 2);
+            const other = flyers[1];
+            assert.ok(flyers.every(o => o.kind === 'low' && o.y === 320 && o.h === 16 && o.w === 28));
+            assert.equal(first.warning, other.warning); assert.equal(first.vx, -other.vx);
+            assert.deepEqual([first.x, other.x], [-28, 320]); pincer++;
+          } else if (first.kind === 'high') high++;
+          else single++;
+        }
+        for (const o of wave) {
+          if (o.kind === 'drop' || o.kind === 'heavy' || o.kind === 'slant') assert.ok(time + 1e-8 >= holdUntil);
+          if (o.kind === 'slant') { verifySlant(o, time, playerX); shots++; }
+        }
+        active.push(...wave);
+      }
+      let kept = 0;
+      for (const o of active) {
+        if (o.warning > 0) o.warning -= dt;
+        else {
+          if (o.kind === 'slant' && o.y + o.h + o.vy * dt >= 356) {
+            // Interpolate from the last actual tick to the precise impact.
+            const remainder = (356 - o.y - o.h) / o.vy;
+            almost(o.x + o.w / 2 + o.vx * remainder, o.targetX);
+            impacts++; continue;
+          }
+          o.x += o.vx * dt; o.y += o.vy * dt;
+        }
+        if (o.y < 405 && o.x > -100 && o.x < 420) active[kept++] = o;
+      }
+      active.length = kept;
+    }
+    for (const a of intervals.filter(r => r.kind === 'gate')) for (const b of intervals) {
+      if (b.kind !== 'low') continue;
+      assert.ok(a.end + .9 <= b.start || b.end + .9 <= a.start); pairs++;
+    }
+  }
+  assert.equal(shots, impacts);
+  assert.ok(impacts > 5000 && swept > 250 && gates > 5000);
+  assert.ok(single > 1000 && high > 1000 && pincer > 1000 && pairs > 10000);
+  console.log(`  ${shots} slants, ${impacts} impacts, ${swept} swept corridors, ${gates} gates, ${pincer} pincers, ${pairs} interval pairs`);
+});
+
+check('v2.2 Dual Low Pincer thresholds, shared reservation and FLAT clearing both near misses', () => {
+  for (const [time, value, count] of [[39.999, 0, 1], [40, .21999, 2], [40, .22, 1], [59.999, .25, 1], [60, .29999, 2], [60, .30, 1]]) {
+    const s = new Spawner(() => value);
+    s.nextGate = s.nextVertical = Infinity;
+    const wave = s.update(time, 160, []);
+    assert.equal(wave.length, count); assert.equal(s.reservations.length, 1);
+    if (count === 1) continue;
+    const game = run(); pose(game, 'FLAT'); game.obstacles = wave;
+    for (let i = 0; i < 300; i++) game.update(1 / 120);
+    assert.equal(game.mode, 'playing'); assert.equal(game.bonus, 50); assert.equal(game.closeCalls, 2);
+  }
+});
+
+check('v2.2 orb timings, preferred range, no unsafe overlap, retry after a full blockage', () => {
+  const s = new Spawner(mulberry32(101), mulberry32(771));
+  assert.equal(s.spawnOrb(5.999, 160, []), undefined);
+  const kinds = new Set();
+  let t = 6;
+  for (let i = 0; i < 240; i++) {
+    const playerX = [7, 150, 313][i % 3];
+    const orb = s.spawnOrb(t, playerX, []); assert.ok(orb);
+    const distance = Math.abs(orb.x + 6 - playerX);
+    assert.ok(distance >= 45 && distance <= 135);
+    assert.ok(orb.x >= 36 && orb.x <= 284);
+    assert.equal(orb.w, 12); assert.equal(orb.h, 12); assert.equal(orb.life, 6.5);
+    assert.equal(orb.y, orb.kind === 'high_star' ? 300 : 344);
+    kinds.add(orb.kind);
+    assert.ok(s.nextOrb - t >= 5.5 && s.nextOrb - t <= 8.5);
+    assert.equal(s.spawnOrb(s.nextOrb - 0.001, playerX, []), undefined);
+    t = s.nextOrb;
+  }
+  assert.deepEqual(kinds, new Set(['high_star', 'low_gem']));
+  const blocker = (kind, x, w) => obstacle({ kind, x, w, warning: .3, vx: 0, vy: 150, y: 12 });
+  assert.equal(s.spawnOrb(t, 160, [blocker('gate', 0, 320)]), undefined);
+  const blocks = [blocker('gate', 0, 61), blocker('drop', 61, 32), blocker('heavy', 93, 52),
+    { ...forceSlant(165), minX: 165, maxX: 320 }];
+  const safe = s.spawnOrb(t + .25, 140, blocks);
+  assert.ok(safe.x >= 145 && safe.x + 12 <= 165);
+});
+
+check('v2.2 only one orb through repeated spawn deadlines, expiry resets streak and pause freezes lifetime', () => {
+  const game = new Engine(new Input(), audio, new Meta(memoryStore()));
+  game.start('classic'); game.spawner.update = () => []; game.spawner.orbRng = () => 0;
+  game.time = 5.99; game.update(.01);
+  const first = game.orb; assert.ok(first); assert.equal(first.life, 6.5);
+  game.orbStreak = 2; game.pause(); game.update(30); assert.equal(first.life, 6.5);
+  game.pause();
+  for (let i = 0; i < 779; i++) { game.update(1 / 120); assert.equal(game.orb, first); }
+  game.update(.01);
+  assert.notEqual(game.orb, first); assert.equal(game.orbStreak, 0); assert.equal(game.orbCount, 0);
+});
+
+check('v2.2 each orb requires both its intended pose and overlap, including mid-morph rejection', () => {
+  for (const kind of ['high_star', 'low_gem']) for (const shape of Object.keys(SHAPES)) {
+    const game = run();
+    pose(game, shape); game.orb = orbAt(kind, 25);
+    game.update(1 / 120); assert.equal(game.orbCount, 0);
+    game.orb = orbAt(kind); game.update(1 / 120);
+    const valid = shape === (kind === 'high_star' ? 'SLIM' : 'FLAT');
+    assert.equal(game.bonus, valid ? 40 : 0); assert.equal(game.orbCount, Number(valid));
+    assert.equal(!!game.orb, !valid);
+  }
+  const game = run(); pose(game, 'SLIM'); game.orb = orbAt('high_star');
+  game.input.shape = 'NORMAL'; game.update(.001);
+  assert.ok(overlaps(hitbox(game.player), game.orb)); assert.equal(game.bonus, 0);
+});
+
+check('v2.2 consecutive orb score, popup, sparkle and sound, GOLD from third until a miss', () => {
+  const picks = [], game = run({ sound: { pickup: gold => picks.push(gold) } });
+  for (const [i, total] of [40, 80, 140, 200].entries()) {
+    pose(game, i % 2 ? 'SLIM' : 'FLAT'); game.orb = orbAt(i % 2 ? 'high_star' : 'low_gem');
+    game.update(1 / 120);
+    assert.equal(game.orb, undefined); assert.equal(game.orbCount, i + 1); assert.equal(game.orbStreak, i + 1);
+    assert.equal(game.bonus, total); assert.equal(game.popups.at(-1).text, i < 2 ? '+40' : 'GOLD +60');
+    assert.ok(game.particles.length);
+  }
+  game.orb = { ...orbAt('high_star'), life: .001 }; game.update(.005);
+  assert.equal(game.orbStreak, 0); assert.equal(game.bonus, 200);
+  game.orb = orbAt('high_star'); game.update(.005);
+  assert.deepEqual(picks, [false, false, true, true, false]); assert.equal(game.bonus, 240);
+  assert.equal(game.orbCount, 5); assert.equal(game.closeCalls, 0); assert.ok(game.meta.isUnlocked('sakura'));
+});
+
+check('v2.2 lethal collision wins over pickup for both shapes, even with a gold streak pending', () => {
+  for (const kind of ['high_star', 'low_gem']) {
+    const game = run({ sound: { pickup() { assert.fail('pickup after lethal hit'); } } });
+    pose(game, kind === 'high_star' ? 'SLIM' : 'FLAT'); game.orb = orbAt(kind); game.orbStreak = 2;
+    game.obstacles = [obstacle({ x: 0 }), obstacle({ id: 2, kind: 'drop', x: 150, y: 340, vx: 0, vy: 120 })];
+    game.update(1 / 120);
+    assert.equal(game.mode, 'dying'); assert.equal(game.orbCount, 0); assert.equal(game.bonus, 0);
+    assert.equal(game.orbStreak, 2); assert.equal(game.popups.length, 0);
+  }
+});
+
+check('v2.2 phase changes once at each music boundary, 1.8s banner, 2.2s queued badges, reset on retry', () => {
+  const phases = [], events = [];
+  const game = run({ mode: 'daily', sound: {
+    phaseUp() { phases.push(game.phase); },
+    syncBgm(mode, time) { if (mode === 'playing') events.push(musicPhase(time).bpm); },
+    badge() { events.push(game.badge); },
+  } });
+  const theme = game.theme;
+  for (const [t, phase] of [[15, 2], [35, 3], [60, 4]]) {
+    game.time = t - .01; game.update(.005); assert.equal(game.phase, phase - 1);
+    game.update(.006); assert.equal(game.phase, phase); assert.equal(game.phaseBanner, 1.8);
+    assert.equal(game.theme, theme); assert.equal(game.phase, musicPhase(game.time).phase);
+    if (t === 15) { assert.equal(game.badge, 'daily_run'); assert.equal(game.badgeTime, 2.2); }
+    game.update(1.79); assert.ok(game.phaseBanner > 0); game.update(.02); assert.equal(game.phaseBanner, 0);
+    if (t === 60) assert.equal(game.badge, 'score_600');
+    game.update(.4);
+    if (t === 60) { assert.equal(game.badge, 'phase_four'); assert.equal(game.badgeTime, 2.2); game.update(2.21); }
+    assert.equal(game.badge, undefined);
+  }
+  assert.deepEqual(phases, [2, 3, 4]); assert.deepEqual(events, [136, 'daily_run', 144, 152, 'score_600', 'phase_four']);
+  game.mode = 'over'; wallTime += 500; game.start();
+  assert.equal(game.phase, 1); assert.equal(game.phaseBanner, 0); assert.equal(game.badgeTime, 0);
+  assert.equal(game.orbStreak + game.closeCalls + game.orbCount, 0); assert.ok(game.meta.isUnlocked('gold'));
+});
+
+check('v2.2 D through S+ exact boundaries, palette and reachable personal/next-rank goals', () => {
+  const table = [[0, 'D', '#8792b0'], [200, 'C', '#a7ffca'], [450, 'B', '#38e8ff'],
+    [800, 'A', '#ff9f43'], [1300, 'S', '#ff3b9a'], [2000, 'S+', '#ffe477']];
+  assert.deepEqual(RANKS.map(r => [r.min, r.rank, r.color]), table);
+  for (const [i, [min, rank]] of table.entries()) {
+    assert.equal(rankForScore(min), rank);
+    if (i) assert.equal(rankForScore(min - 1), table[i - 1][1]);
+  }
+  assert.equal(nextGoal(599, 612), '최고 기록까지 13점!');
+  assert.equal(nextGoal(599, 599), '다음 랭크(A)까지 201점!');
+  assert.equal(nextGoal(1999, 3000), '다음 랭크(S+)까지 1점!');
+  assert.equal(nextGoal(2050, 2050), '최고 랭크 S+ 달성!');
+});
+
+check('v2.2 six one-time badges, four gated skins and safe restoration of malformed or inaccessible saves', () => {
+  assert.equal(STORAGE.meta, 'squish_dodge_meta_v1');
+  const store = memoryStore(), meta = new Meta(store);
+  const stats = { gameMode: 'classic', time: 14.99, score: 0, closeCalls: 0, orbCount: 0 };
+  assert.deepEqual(Object.keys(SKINS), ['mint', 'gold', 'cyber', 'sakura']);
+  assert.equal(meta.skin, 'mint'); assert.equal(meta.isUnlocked('mint'), true);
+  assert.equal(meta.selectSkin('gold'), false); assert.equal(meta.selectSkin('constructor'), false);
+  assert.deepEqual(meta.evaluate(stats), []);
+  assert.deepEqual(meta.evaluate({ ...stats, score: 599, closeCalls: 4, orbCount: 4 }), ['first_close']);
+  assert.deepEqual(meta.evaluate({ ...stats, score: 600 }), ['score_600']); assert.ok(meta.selectSkin('gold'));
+  assert.deepEqual(meta.evaluate({ ...stats, closeCalls: 5 }), ['razor_edge']); assert.ok(meta.selectSkin('cyber'));
+  assert.deepEqual(meta.evaluate({ ...stats, orbCount: 5 }), ['orb_hunter']); assert.ok(meta.selectSkin('sakura'));
+  assert.deepEqual(meta.evaluate({ ...stats, time: 60 }), ['phase_four']);
+  assert.deepEqual(meta.evaluate({ ...stats, gameMode: 'daily' }), []);
+  assert.deepEqual(meta.evaluate({ ...stats, gameMode: 'daily', time: 15 }), ['daily_run']);
+  assert.equal(meta.achievements.size, 6);
+  const restored = new Meta(store);
+  assert.deepEqual(restored.achievements, new Set(ACHIEVEMENTS.map(a => a.id)));
+  assert.equal(restored.skin, 'sakura');
+  assert.deepEqual(restored.evaluate({ gameMode: 'daily', score: 900, closeCalls: 6, orbCount: 8, time: 75 }), []);
+  for (const bad of ['null', '{', '42', '{"skin":"gold","achievements":["not_a_badge"]}', '{"skin":"__proto__"}']) {
+    const m = new Meta(memoryStore([[STORAGE.meta, bad]]));
+    assert.equal(m.skin, 'mint'); assert.equal(m.achievements.size, 0);
+  }
+  const denied = new Meta({ getItem() { throw Error(); }, setItem() { throw Error(); } }, () => '2026-12-17');
+  denied.evaluate({ ...stats, score: 600 }); assert.ok(denied.selectSkin('gold'));
+  denied.recordDaily({ date: denied.today(), bestScore: 33, bestTime: 3.3 });
+  assert.equal(denied.dailyRecord().bestScore, 33);
+});
+
+check('v2.2 daily best stores independent maxima, stale game cannot overwrite a newer day, reset keeps skins', () => {
+  assert.equal(STORAGE.daily, 'squish_dodge_daily_record');
+  const store = memoryStore(), date = '2026-12-17'; let today = date;
+  const meta = new Meta(store, () => today);
+  meta.recordDaily({ date, bestScore: 450, bestTime: 24 });
+  meta.recordDaily({ date, bestScore: 420, bestTime: 36 });
+  assert.deepEqual(JSON.parse(store.data.get(STORAGE.daily)), { date, bestScore: 450, bestTime: 36 });
+  const classic = { score: storage.get(STORAGE.score), time: storage.get(STORAGE.time) };
+  const game = run({ mode: 'daily', meta });
+  assert.equal(game.bestScore, 450); assert.equal(game.bestTime, 36);
+  game.time = 60; game.obstacles = [obstacle({ x: 154 })]; game.update(.01);
+  assert.ok(game.newRecord); assert.equal(meta.dailyRecord().bestScore, 600);
+  assert.equal(storage.get(STORAGE.score), classic.score); assert.equal(storage.get(STORAGE.time), classic.time);
+  assert.ok(meta.selectSkin('gold'));
+  const old = run({ mode: 'daily', meta });
+  old.time = 70; old.pause(); today = '2026-12-18'; old.refreshDate();
+  assert.equal(old.dailyDate, date);
+  const otherTab = new Meta(store, () => today);
+  assert.deepEqual(otherTab.dailyRecord(), { date: today, bestScore: 0, bestTime: 0 });
+  otherTab.recordDaily({ date: today, bestScore: 215, bestTime: 20 });
+  old.pause(); old.obstacles = [obstacle({ x: 156 })]; old.update(.01);
+  assert.equal(old.mode, 'dying');
+  assert.deepEqual(meta.dailyRecord(), { date: today, bestScore: 215, bestTime: 20 });
+  old.update(.08); old.update(.33); wallTime += 500; old.start();
+  assert.equal(old.dailyDate, today); assert.equal(old.bestScore, 215); assert.equal(old.bestTime, 20);
+  old.resetRecords();
+  assert.deepEqual(otherTab.dailyRecord(), { date: today, bestScore: 0, bestTime: 0 });
+  assert.equal(new Meta(store).skin, 'gold'); assert.ok(new Meta(store).achievements.has('phase_four'));
+  old.mode = 'over'; old.returnToTitle(); old.selectMode('daily'); today = '2026-12-19'; old.refreshDate();
+  assert.equal(old.dailyDate, today); assert.equal(old.bestScore, 0);
+  store.data.set(STORAGE.daily, JSON.stringify({ date: today, bestScore: 'bad', bestTime: -3 }));
+  assert.deepEqual(meta.dailyRecord(), { date: today, bestScore: 0, bestTime: 0 });
+});
+
+check('v2.2 bindPad slides two thumbs, bridges gaps, releases on all exits and tolerates failed haptics', () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator'), taps = [];
+  const group = actions => {
+    const pad = new FakeButton();
+    const buttons = actions.map((action, i) => {
+      const button = new FakeButton();
+      button.dataset = { action }; button.held = false;
+      button.classList = { add() { button.held = true; }, remove() { button.held = false; } };
+      button.getBoundingClientRect = () => ({ left: i * 55, right: 45 + i * 55, top: 0, bottom: 100 });
+      return button;
+    });
+    pad.querySelectorAll = () => buttons;
+    return { pad, buttons };
+  };
+  try {
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { vibrate(ms) { taps.push(ms); } } });
+    const input = new Input(), move = group(['left', 'right']), morph = group(['slim', 'flat']);
+    input.bindPad(move.pad); input.bindPad(morph.pad);
+    pointer(move.pad, 'pointerdown', 1, 20); pointer(morph.pad, 'pointerdown', 2, 20);
+    assert.equal(input.direction, -1); assert.equal(input.shape, 'SLIM');
+    pointer(move.pad, 'pointermove', 1, 50); assert.equal(input.direction, -1);
+    pointer(move.pad, 'pointermove', 1, 80); pointer(morph.pad, 'pointermove', 2, 75);
+    pointer(morph.pad, 'pointermove', 2, 80);
+    assert.equal(input.direction, 1); assert.equal(input.shape, 'FLAT'); assert.deepEqual(taps, [8, 8, 8, 8]);
+    assert.deepEqual(morph.buttons.map(b => b.held), [false, true]);
+    pointer(move.pad, 'pointerdown', 3, 80); pointer(move.pad, 'pointerup', 1);
+    assert.equal(move.buttons[1].held, true); assert.equal(input.direction, 1);
+    pointer(move.pad, 'pointermove', 3, 121); assert.equal(input.direction, 0);
+    pointer(morph.pad, 'lostpointercapture', 2); assert.equal(input.shape, 'NORMAL');
+    navigator.vibrate = () => { throw Error('unavailable'); };
+    pointer(morph.pad, 'pointerdown', 4, 20); assert.equal(input.shape, 'SLIM');
+    pointer(morph.pad, 'pointercancel', 4); assert.equal(input.shape, 'NORMAL');
+    pointer(move.pad, 'pointerdown', 5, 10); input.setBlocked(true);
+    pointer(move.pad, 'pointermove', 5, 90); pointer(morph.pad, 'pointerdown', 6, 20);
+    input.setBlocked(false); pointer(move.pad, 'pointermove', 5, 10);
+    assert.equal(input.direction, 0); assert.equal(input.shape, 'NORMAL');
+    pointer(move.pad, 'pointerdown', 7, 9); window.dispatchEvent(new Event('blur'));
+    assert.equal(input.direction, 0); assert.equal(move.buttons[0].held, false);
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'navigator', original);
+    else delete globalThis.navigator;
+  }
+});
+
+check('v2.2 pickup arpeggios, phase fanfare, three-note badge chord and SFX off', () => {
+  const a = new Audio(), notes = [];
+  a.tone = (...args) => notes.push(args);
+  a.pickup(); assert.equal(notes.length, 2); assert.ok(notes[0][0] < notes[1][0]); notes.length = 0;
+  a.pickup(true); assert.deepEqual(notes.map(n => n[0]), [784, 1047, 1568]); notes.length = 0;
+  a.phaseUp(); assert.ok(notes.length >= 3 && notes.at(-1)[0] > notes[0][0]); notes.length = 0;
+  a.badge(); assert.equal(new Set(notes.map(n => n[0])).size, 3); assert.equal(new Set(notes.map(n => n[3])).size, 1);
+  withMusicAudio((sound, prefs) => {
+    prefs.setSfxEnabled(false); const n = sound.context.sources.length;
+    sound.pickup(true); sound.badge(); sound.phaseUp();
+    assert.equal(sound.context.sources.length, n);
+  });
+});
+
+check('v2.2 four-field share stays byte identical, extended daily and classic lines precede a safe URL', () => {
+  const result = { score: 853, time: 45.72, bestScore: 853, newRecord: true };
+  const legacy = '🐸 SQUISH DODGE\nSCORE 00853 · TIME 45.7s\nNEW RECORD!\nBEST 853';
+  assert.equal(formatShareText(result), legacy);
+  assert.equal(formatShareText(result, 'https://example.org/'), legacy + '\nhttps://example.org/');
+  const stats = { ...result, rank: 'A', phase: 3, closeCalls: 4, orbCount: 6 };
+  const daily = formatShareText({ ...stats, gameMode: 'daily', dailyDate: '2026-12-17' }, 'https://example.org/');
+  assert.equal(daily, legacy.replace('NEW RECORD!', 'DAILY BEST!') + '\nDAILY RUN 2026-12-17\nRANK A · PHASE 3 · CLOSE 4 · ORB 6\nhttps://example.org/');
+  assert.equal(formatShareText({ ...stats, gameMode: 'classic' }, 'file:///private'), legacy + '\nCLASSIC\nRANK A · PHASE 3 · CLOSE 4 · ORB 6');
+});
+
+// Record native-size layer contents, including colors and sprite readback.
+// A non-browser runtime without either canvas API already exercises fallback above.
+function withLayers(fn, failRead = false) {
+  const old = Object.getOwnPropertyDescriptor(globalThis, 'OffscreenCanvas');
+  const layers = [];
+  class Offscreen {
+    constructor(width, height) {
+      this.width = width; this.height = height;
+      const { ctx, calls } = canvasMock();
+      this.calls = calls; this.ctx = ctx;
+      ctx.fillRect = (...args) => calls.push(['fillRect', ...args, ctx.fillStyle]);
+      ctx.getImageData = () => {
+        if (failRead) throw Error('readback denied');
+        return { data: new Uint8ClampedArray([
+          164,204,66,255, 114,161,29,255, 40,134,15,255, 7,96,41,255,
+          33,31,48,255, 204,48,72,255, 255,255,255,255, 114,161,29,0,
+        ]) };
+      };
+      ctx.putImageData = image => { this.pixels = [...image.data]; };
+      layers.push(this);
+    }
+    getContext() { return this.ctx; }
+  }
+  Object.defineProperty(globalThis, 'OffscreenCanvas', { value: Offscreen, configurable: true });
+  try { fn(layers); }
+  finally {
+    if (old) Object.defineProperty(globalThis, 'OffscreenCanvas', old);
+    else delete globalThis.OffscreenCanvas;
+  }
+}
+
+check('v2.2 WCAG contrast reaches 3:1 for all 224 background and gameplay color pairs', () => {
+  almost(luminance('#ff0000'), .2126);
+  almost(luminance('#808080'), .2158605);
+  almost(contrastRatio('#000000', '#ffffff'), 21);
+  const surfaces = ['sky', 'haze', 'horizon', 'glow', 'far', 'mid', 'near', 'rim'];
+  const foregrounds = [COLORS.mint, COLORS.vertical, '#ff9f43', COLORS.low, COLORS.high, '#ffe477', '#54ffe4'];
+  let pairs = 0, minimum = Infinity, worst;
+  for (const phase of [1, 2, 3, 4]) {
+    for (const key of surfaces) {
+      const bg = PALETTES[phase][key];
+      for (const fg of foregrounds) {
+        const ratio = contrastRatio(bg, fg);
+        const pair = `P${phase} ${key} ${bg} / ${fg}`;
+        assert.ok(ratio >= 3, `${pair}: ${ratio}:1`);
+        if (ratio < minimum) { minimum = ratio; worst = pair; }
+        pairs++;
+      }
+    }
+  }
+  assert.equal(pairs, 224);
+  console.log(`  minimum contrast ${minimum.toFixed(4)}:1 (${worst})`);
+});
+
+check('v2.2 seven grid rows advance and wrap without repainting the cached grid or terrain', () => withLayers(layers => {
+  const scene = new Scene(), { ctx, calls } = canvasMock(), terrain = imageMocks(true).bank.get('terrain');
+  ctx.fillRect = (...args) => calls.push(['row', ...args, ctx.fillStyle]);
+  function rows(clock) {
+    calls.length = 0;
+    assert.ok(scene.draw(ctx, 'grid', 4, false, clock, terrain));
+    const lines = calls.filter(c => c[0] === 'row');
+    assert.equal(lines.length, 7);
+    return lines.map(([, x, y, w, h, color]) => {
+      assert.deepEqual([x, w, h, color], [0, WIDTH, 1, PALETTES[4].rim]);
+      assert.ok(Number.isInteger(y) && y >= 250 && y < GROUND_Y);
+      return y;
+    });
+  }
+  const start = rows(0);
+  assert.deepEqual(start, [250, 252, 258, 269, 284, 304, 327]);
+  assert.ok(!layers[0].calls.some(([op, , y, w, h]) => op === 'fillRect' && y > 248 && y < GROUND_Y && w === WIDTH && h === 1));
+  layers[0].calls.length = 0;
+  const later = rows(2);
+  assert.ok(later.every((y, i) => y > start[i]));
+  assert.equal(rows(2.25).at(-1), 250);
+  assert.equal(layers.length, 1);
+  assert.equal(layers[0].calls.length, 0);
+}));
+
+check('v2.2 forest fireflies drift and pulse smoothly within the playfield', () => withLayers(layers => {
+  const scene = new Scene(), { ctx } = canvasMock(), dots = [];
+  ctx.globalAlpha = 1;
+  ctx.fillRect = (x, y, w, h) => {
+    assert.equal(w, 1); assert.equal(h, 1);
+    assert.ok(Number.isInteger(x) && x >= 1 && x <= WIDTH - 2);
+    assert.ok(Number.isInteger(y) && y >= HUD_HEIGHT + 2 && y <= GROUND_Y - 2);
+    assert.ok(ctx.globalAlpha > 0 && ctx.globalAlpha <= 1);
+    dots.push({ x, y, alpha: ctx.globalAlpha });
+  };
+  let previous;
+  const movedX = new Set(), movedY = new Set(), pulsed = new Set();
+  for (let i = 0; i <= 104; i++) {
+    dots.length = 0;
+    assert.ok(scene.draw(ctx, 'forest', 2, false, i / 8));
+    assert.equal(dots.length, 17);
+    assert.equal(ctx.globalAlpha, 1);
+    if (!i) layers[0].calls.length = 0;
+    else dots.forEach(({ x, y, alpha }, j) => {
+      const last = previous[j];
+      assert.ok(Math.abs(x - last.x) <= 1 && Math.abs(y - last.y) <= 1);
+      if (x !== last.x) movedX.add(j);
+      if (y !== last.y) movedY.add(j);
+      if (alpha !== last.alpha) pulsed.add(j);
+    });
+    previous = dots.slice();
+  }
+  assert.deepEqual([movedX.size, movedY.size, pulsed.size], [17, 17, 17]);
+  assert.equal(layers.length, 1);
+  assert.equal(layers[0].calls.length, 0);
+}));
+
+check('v2.2 scene reuses one 320×400 cache, four distinct silhouettes invariant across all 16 palettes', () => withLayers(layers => {
+  const scene = new Scene(), { ctx, calls } = canvasMock();
+  const shapes = new Set();
+  for (const theme of THEMES) {
+    const colors = new Set(); let geometry;
+    for (const phase of [1, 2, 3, 4]) {
+      assert.ok(scene.draw(ctx, theme, phase, false, 0));
+      assert.equal(layers.length, 1);
+      const layer = layers[0]; assert.equal(layer.width, 320); assert.equal(layer.height, 400);
+      assert.equal(layer.ctx.imageSmoothingEnabled, false);
+      const boxes = layer.calls.filter(c => c[0] === 'fillRect');
+      assert.ok(boxes.length > 500);
+      const coords = JSON.stringify(boxes.map(c => c.slice(1, 5)));
+      if (!geometry) geometry = coords;
+      else assert.ok(geometry === coords, `${theme} changed geometry at P${phase}`);
+      colors.add(boxes[0][5]);
+      layer.calls.length = 0;
+      for (let i = 0; i < 8; i++) scene.draw(ctx, theme, phase, false, i / 3);
+      assert.equal(layer.calls.length, 0, 'repainted unchanged scenery');
+    }
+    assert.equal(colors.size, 4);
+    shapes.add(geometry);
+  }
+  assert.equal(shapes.size, 4);
+  assert.equal(calls.filter(c => c[0] === 'drawImage').length, 16 * 9);
+}));
+
+check('v2.2 two native bevel lettering rows live only on the title and survive an unavailable layer', () => {
+  withLayers(layers => {
+    const scene = new Scene(), { ctx } = canvasMock();
+    scene.draw(ctx, 'city', 1, true, 0);
+    const layer = layers[0], boxes = layer.calls.filter(c => c[0] === 'fillRect');
+    assert.ok(boxes.some(c => c[2] === 49 && c[5] === '#f1fff5'));
+    assert.ok(boxes.some(c => c[2] === 99 && c[5] === '#fffdec'));
+    for (const color of ['#54ffab','#1bb981','#0e474d','#ffe467','#ff9f33','#692e39']) assert.ok(boxes.some(c => c[5] === color));
+    assert.ok(boxes.every(c => c.slice(1, 5).every(Number.isInteger)));
+    assert.equal(layer.calls.some(c => c[0] === 'fillText'), false);
+    layer.calls.length = 0;
+    scene.draw(ctx, 'city', 1, true, 1); assert.equal(layer.calls.length, 0);
+    scene.draw(ctx, 'city', 1, false, 2);
+    assert.equal(layer.calls.some(c => c[5] === '#f1fff5' || c[5] === '#fffdec'), false);
+    assert.equal(layers.length, 1);
+  });
+  const { ctx, calls } = canvasMock();
+  assert.equal(new Scene().draw(ctx, 'forest', 1, true, 0), false);
+  drawTitle(ctx);
+  assert.ok(calls.length > 300 && calls.every(c => c[0] === 'fillRect' && c[2] >= 36 && c[2] + c[4] < 155));
+});
+
+function unlockedGame() {
+  const game = run();
+  game.meta.evaluate({ gameMode: 'daily', score: 800, time: 61, closeCalls: 5, orbCount: 5 });
+  return game;
+}
+
+check('v2.2 mint bypass, tinted sheet reuse, all four green tones remapped, non-green pixels and alpha untouched', () => withLayers(layers => {
+  const game = unlockedGame(), { canvas, calls } = canvasMock(), { bank } = imageMocks(true);
+  const renderer = new Renderer(canvas, bank);
+  renderer.draw(game, 1);
+  assert.equal(layers.length, 1);
+  assert.ok(calls.some(c => c[0] === 'drawImage' && c[1].src === ASSET_MANIFEST.idle.url));
+  const rgb = color => color.slice(1).match(/../g).map(v => parseInt(v, 16));
+  for (const id of ['gold', 'cyber', 'sakura']) {
+    assert.ok(game.meta.selectSkin(id));
+    for (const shape of ['NORMAL', 'SLIM', 'FLAT']) {
+      pose(game, shape);
+      const count = layers.length;
+      calls.length = 0; renderer.draw(game, 1.1); renderer.draw(game, 1.2);
+      assert.equal(layers.length, count + 1);
+      const sheet = layers.at(-1);
+      assert.equal(sheet.calls.filter(c => c[0] === 'drawImage').length, 1);
+      assert.deepEqual(sheet.pixels.slice(0, 16), ['light', 'color', 'shade', 'edge'].flatMap(k => [...rgb(SKINS[id][k]), 255]));
+      assert.deepEqual(sheet.pixels.slice(16), [33,31,48,255, 204,48,72,255, 255,255,255,255, 114,161,29,0]);
+      const draws = calls.filter(c => c[0] === 'drawImage' && c[1] === sheet);
+      assert.equal(draws.length, 2);
+      for (const c of draws) { assert.equal(c[7] + c[9], 356); assert.equal(c[8], SHAPES[shape].w); }
+    }
+  }
+  assert.equal(layers.length, 10);
+}));
+
+check('v2.2 all four fallback palettes and denied sprite readback retain the 356px foot line', () => {
+  const game = unlockedGame();
+  function checkFallback(ready, id) {
+    const { canvas, ctx, calls } = canvasMock(), { bank } = imageMocks(ready);
+    ctx.fillRect = (...args) => calls.push(['fillRect', ...args, ctx.fillStyle]);
+    game.meta.selectSkin(id); new Renderer(canvas, bank).draw(game, 1);
+    assert.ok(calls.some(c => c[0] === 'fillRect' && c[5] === SKINS[id].color && c[3] === 28));
+    assert.ok(calls.some(c => c[0] === 'fillRect' && c[5] === SKINS[id].edge && c[2] + c[4] === 356));
+  }
+  for (const id of Object.keys(SKINS)) checkFallback(false, id);
+  withLayers(() => checkFallback(true, 'sakura'), true);
+});
+
+check('v2.2 restrained morph: 70ms, only two opposed dust sprites and seven dots, no extra drawing pass', () => {
+  assert.equal(MORPH_SECONDS, .07);
+  for (const [before, after] of [['NORMAL', 'SLIM'], ['SLIM', 'FLAT'], ['FLAT', 'NORMAL']]) {
+    const sounds = [], game = run({ sound: { morph: shape => sounds.push(shape) } });
+    const { canvas, calls, ctx } = canvasMock(), { bank } = imageMocks(true);
+    const renderer = new Renderer(canvas, bank);
+    ctx.fillRect = (...args) => calls.push(['fillRect', ...args, ctx.fillStyle]);
+    pose(game, before); renderer.draw(game, 1);
+    game.input.shape = after; game.update(.035);
+    assert.equal(game.player.morph, .5); assert.equal(game.particles.length, 7);
+    assert.ok(game.particles.every(p => p.x === 160 && p.y === GROUND_Y - 2 && p.color === '#a5b4c8'));
+    calls.length = 0; renderer.draw(game, 1.035);
+    const dust = c => c[0] === 'drawImage' && c[1].src === ASSET_MANIFEST.dust.url;
+    const dot = c => c[0] === 'fillRect' && c[5] === '#a5b4c8';
+    assert.deepEqual(calls.filter(dust).map(c => [c[6] + c[8] / 2, c[7] + c[9]]), [[152,356],[168,356]]);
+    assert.equal(calls.filter(dot).length, 7);
+    const rest = list => list.filter(c => c[0] !== 'save' && c[0] !== 'restore' && !dust(c) && !dot(c));
+    const frame = rest(calls);
+    // A renderer with no shape-change history must emit exactly the other commands.
+    calls.length = 0; new Renderer(canvas, bank).draw(game, 1.035);
+    assert.deepEqual(frame, rest(calls));
+    game.update(.035); assert.deepEqual(sounds, [after]); assert.equal(game.player.w, SHAPES[after].w);
+    assert.equal(game.player.h, SHAPES[after].h); assert.equal(hitbox(game.player).y + hitbox(game.player).h, 354);
+  }
+});
+
+check('v2.2 slant dashes march toward fixed brackets in both directions without blur or state changes', () => withLayers(() => {
+  const game = run(), { canvas, ctx, calls } = canvasMock(), { bank } = imageMocks(true);
+  const renderer = new Renderer(canvas, bank);
+  game.theme = 'ruins';
+  ctx.fillRect = (...args) => calls.push(['box', ...args, ctx.fillStyle]);
+  for (const target of [40, 280]) {
+    const slant = forceSlant(target);
+    game.obstacles = [slant];
+    const snapshot = JSON.stringify([game.obstacles, game.player]);
+    for (let step = 0; step <= 10; step++) {
+      game.time = 45 + (step + .5) / 36;
+      calls.length = 0;
+      renderer.draw(game, game.time);
+      assert.equal(JSON.stringify([game.obstacles, game.player]), snapshot);
+      assert.ok(!('shadowBlur' in ctx));
+      const boxes = calls.filter(c => c[0] === 'box');
+      const dots = boxes.filter(c => c[3] === 2 && ['#ff9f43', '#ffe477'].includes(c[5]));
+      const heads = dots.filter(c => c[5] === '#ff9f43');
+      assert.ok(heads.length >= 28);
+      heads.forEach((c, i) => assert.equal(c[2], 60 + step % 10 + i * 10));
+      for (const [, x, y, , h] of dots) {
+        assert.ok(Number.isInteger(x) && Number.isInteger(y) && y >= 60 && y + h <= GROUND_Y - 10);
+        const center = slant.startCenterX + (target - slant.startCenterX) * (y - 36) / (GROUND_Y - 36);
+        assert.ok(Math.abs(x + 1 - center) <= .5);
+      }
+      for (const side of [-1, 1]) {
+        assert.ok(boxes.some(c => c[1] === target + 18 * side - 1 && c[2] === GROUND_Y - 9 && c[3] === 3 && c[4] === 8));
+      }
+    }
+  }
+}));
+
+check('v2.2 slant telegraph, moving tail, pincer walls, orb blink, banners and status stay in bounds', () => {
+  const game = run(), { canvas, ctx, calls } = canvasMock(), { bank } = imageMocks(true);
+  const renderer = new Renderer(canvas, bank);
+  ctx.fillRect = (...args) => calls.push(['box', ...args, ctx.fillStyle, ctx.globalAlpha]);
+  ctx.fillText = (...args) => calls.push(['text', ...args, ctx.fillStyle, ctx.globalAlpha]);
+  const slant = forceSlant(160);
+  game.obstacles = [slant, obstacle({ x: -28, warning: .6 }), obstacle({ x: 320, warning: .6, vx: -200 })];
+  game.player.x = 55; game.phase = 3; game.phaseBanner = .21; game.badges = ['first_close']; game.badgeTime = .5;
+  game.orb = { ...orbAt('low_gem', 101), life: 1.2 }; game.time = 45.1;
+  const snapshot = JSON.stringify([game.orb, game.obstacles, game.player]);
+  renderer.draw(game, 2);
+  assert.equal(JSON.stringify([game.orb, game.obstacles, game.player]), snapshot);
+  const boxes = calls.filter(c => c[0] === 'box'), texts = calls.filter(c => c[0] === 'text');
+  assert.ok(boxes.some(c => c[2] === 38 && c[3] === 24));
+  for (const label of ['!', '! ▶', '◀ !']) assert.ok(texts.some(c => c[1] === label));
+  const dots = boxes.filter(c => c[3] === 2 && c[4] === 3 && c[5] === '#ff9f43');
+  assert.ok(dots.length > 25);
+  assert.ok(Math.abs(dots[0][1] - slant.startCenterX) < 10);
+  assert.ok(Math.abs(dots.at(-1)[1] - slant.targetX) < 8);
+  for (const side of [-1, 1]) assert.ok(boxes.some(c => c[1] === 160 + 18 * side - 1 && c[2] === 347 && c[4] === 8));
+  assert.ok(boxes.some(c => c[2] === 64 && c[6] === .5));
+  assert.ok(texts.some(c => c[1] === 'PHASE 3 · RUSH!' && c[3] > 64 && c[3] < 83));
+  assert.ok(texts.some(c => c[1] === 'BADGE: 아슬아슬 입문' && c[3] >= 87));
+  assert.ok(boxes.some(c => c[2] === 376 && c[4] === 20));
+  for (const word of ['NORMAL', 'P3', 'CLOSE 0', 'ORB 0']) assert.ok(texts.some(c => c[1] === word && c[3] === 391));
+  assert.ok(boxes.some(c => c[2] === 335 && c[5] === '#54ffe4' && c[6] < .4));
+  calls.length = 0; slant.warning = 0; slant.y = 128; renderer.draw(game, 2.1);
+  assert.ok(calls.some(c => c[0] === 'drawImage' && c[1].src === ASSET_MANIFEST.spike.url && c[8] === 24));
+  assert.ok(calls.some(c => c[0] === 'box' && c[2] < 128 && c[5] === '#ff9f43'));
+});
+
+const [rendererSource, guideReadme] = await Promise.all(
+  ['src/game/renderer.ts', 'README.md'].map(readSource));
+check('v2.2 no shadowBlur, two accessible modal tabs, compact results and mobile gamepad wiring', () => {
+  assert.doesNotMatch(rendererSource, /shadowBlur/);
+  assert.equal((mainSource.match(/<button[^>]+role="tab"/g) ?? []).length, 2);
+  for (const token of ['CLASSIC', 'DAILY', 'SKINS', '◀ TITLE', 'game.returnToTitle()', 'BEST SCORE', 'LONGEST', 'DAILY BEST!', 'NEW RECORD!',
+    'RANK', 'PHASE', 'CLOSE', 'ORB', 'RETRY', 'SHARE', 'RESET RECORD', 'CONFIRM?', 'settings-panel',
+    'skins-panel', 'aria-selected', 'v2.2 · Pixel Adventure 1 (CC0) · Galmuri (OFL)', 'input.bindPad(']) {
+    assert.ok(mainSource.includes(token), token);
+  }
+  assert.match(styleSource, /aspect-ratio:\s*4\s*\/\s*5/);
+  assert.match(styleSource, /image-rendering:\s*pixelated/);
+  assert.match(styleSource, /100svh/);
+  assert.doesNotMatch(styleSource, /overflow(?:-y)?:\s*(?:auto|scroll)/);
+});
+check('v2.2 guide and README describe both orbs, targeted slant, pincer, daily, progression and controls', () => {
+  const guide = pages['squish-dodge'].match(/<article id="guide"[^>]*>([\s\S]*?)<\/article>/)[1];
+  assert.match(guide, /<p class="kicker">PLAYER’S HANDBOOK · v2\.2<\/p>/);
+  assert.match(guide, /<ul class="changelog">\s*<li><strong>v2\.2<\/strong>/);
+  for (const source of [guide, guideReadme]) {
+    for (const word of ['v2.2', 'Changelog', '도트 레터링', '반딧불', '◀ TITLE', 'CLASSIC', 'DAILY RUN', 'High Star', 'Low Gem', 'GOLD +60', '슬라이드',
+      'Dual Low Pincer', 'Slant', '브래킷', '랭크', 'S+', '업적', '스킨', 'CYBER', 'SAKURA', 'RESET RECORD']) assert.ok(source.includes(word), word);
+  }
+});
+
+check('v2.2 fixed 120Hz ticks score every tenth and switch phases, banner and badge without a late frame', () => {
+  const changes = [];
+  const game = run({ mode: 'daily', sound: { phaseUp: () => changes.push(game.time) } });
+  for (let tick = 1; tick <= 7200; tick++) {
+    game.update(1 / 120);
+    assert.equal(game.score, Math.floor(tick / 12));
+    if (tick === 1800) { assert.equal(game.phaseBanner, 1.8); assert.equal(game.badgeTime, 2.2); }
+    if (tick === 2016) assert.equal(game.phaseBanner, 0);
+    if (tick === 2064) assert.equal(game.badgeTime, 0);
+    if (tick >= 5400 && tick <= 7200) verifySlant(forceSlant(80, tick / 120, 0), tick / 120, 80);
+  }
+  assert.deepEqual(changes, [15, 35, 60]);
+  assert.equal(game.phase, 4); assert.ok(game.meta.achievements.has('phase_four'));
+});
+
+check('v2.2 delayed terrain joins the same scene cache once and skips all 60 tile draws on later frames', () => withLayers(layers => {
+  const scene = new Scene(), { ctx } = canvasMock(), { bank } = imageMocks(true);
+  scene.draw(ctx, 'city', 1, false, 0);
+  const terrain = bank.get('terrain');
+  const tiles = () => layers[0].calls.filter(c => c[0] === 'drawImage' && c[1] === terrain).length;
+  assert.equal(tiles(), 0);
+  scene.draw(ctx, 'city', 1, false, 1, terrain);
+  assert.equal(tiles(), 60);
+  for (let i = 0; i < 10; i++) scene.draw(ctx, 'city', 1, false, 2 + i, terrain);
+  assert.equal(layers.length, 1); assert.equal(tiles(), 60);
+}));
+check('v2.2 write-denied daily storage cannot roll an in-memory score or reset back to old data', () => {
+  const date = '2026-12-17';
+  const stale = { date, bestScore: 40, bestTime: 4 };
+  const meta = new Meta({ getItem() { return JSON.stringify(stale); }, setItem() { throw Error('quota'); } }, () => date);
+  assert.deepEqual(meta.dailyRecord(), stale);
+  meta.recordDaily({ date, bestScore: 100, bestTime: 8 });
+  assert.deepEqual(meta.dailyRecord(), { date, bestScore: 100, bestTime: 8 });
+  meta.resetDaily(); assert.deepEqual(meta.dailyRecord(), { date, bestScore: 0, bestTime: 0 });
+});
+
+check('v2.2 full DAILY keyboard replay reaches P4, all badges, S+ and preserves the best on retry', () => {
+  // Each change is the elapsed tenth of a second and the set of arrows held.
+  // N = neutral. This production-build replay uses the real input and spawner.
+  const trace = `
+    0N 60R 62UR 63U 65UR 69L 76N 92D 97N 126L 131D 132R 136N 142DR 143D
+    145N 171UR 173U 180L 182N 198D 202N 207R 208N 209R 215N 219UL 220L 226N 232L
+    233N 235R 236N 239D 242DR 243N 260R 262U 266L 269N 282D 283DL 285UL 286R 289N
+    331L 333U 337R 339N 347L 350DL 353UR 354R 358N 377L 379N 382R 384N 391L 394U
+    398R 401N 406L 409DL 410DR 415D 417N 429L 431N 433R 435N 465DL 466D 467DL 469U
+    473UR 474R 475N 489D 492N 515R 517N 518L 520N 522L 528N 532UR 536R 538N 539R
+    540N 543L 544N 558D 561N 573R 575N 576L 578N 592R 593N 597L 600DL 601R 602N
+    603R 604N 615UL 616U 621R 622N 653L 655N 656R 658N 664DL 669DR 670R 673N 677R
+    678N 683D 684N
+  `;
+  const changes = new Map(trace.trim().split(/\s+/).map(token => {
+    const [, time, arrows] = /^(\d+)([NLURD]+)$/.exec(token);
+    return [Number(time) * 12, arrows];
+  }));
+  const keys = { U: 'ArrowUp', D: 'ArrowDown', L: 'ArrowLeft', R: 'ArrowRight' };
+  const meta = new Meta(memoryStore(), () => '2026-12-17');
+  const game = new Engine(new Input(), audio, meta);
+  game.selectMode('daily'); key('keydown', 'Space'); key('keyup', 'Space');
+  const theme = game.theme;
+  let held = '';
+  for (let tick = 0; tick < 90 * 120 && game.mode === 'playing'; tick++) {
+    if (changes.has(tick)) {
+      const next = changes.get(tick);
+      for (const [id, code] of Object.entries(keys)) {
+        if (held.includes(id) && !next.includes(id)) key('keyup', code);
+        if (!held.includes(id) && next.includes(id)) key('keydown', code);
+      }
+      held = next;
+    }
+    game.update(1 / 120);
+  }
+  assert.equal(game.mode, 'dying');
+  assert.deepEqual([game.phase, game.time.toFixed(1), game.score, game.rank], [4, '68.4', 2319, 'S+']);
+  assert.deepEqual([game.closeCalls, game.orbCount, game.orbStreak], [43, 10, 10]);
+  assert.equal(meta.achievements.size, 6);
+  for (const skin of Object.keys(SKINS)) assert.ok(meta.isUnlocked(skin));
+  assert.equal(meta.dailyRecord().bestScore, 2319);
+  game.update(.08); game.update(.33); wallTime += 401; key('keydown', 'Enter'); key('keyup', 'Enter');
+  assert.equal(game.mode, 'playing'); assert.equal(game.theme, theme); assert.equal(game.bestScore, 2319);
+  assert.equal(game.score + game.orbCount + game.closeCalls + game.orbStreak, 0);
 });
 console.log(`${checks} verification groups passed`);

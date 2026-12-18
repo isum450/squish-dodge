@@ -25,8 +25,8 @@ export class Assets {
     const image = this.images[key], spec = ASSET_MANIFEST[key];
     return !this.failed.has(key) && image?.complete && image.naturalWidth === spec.width && image.naturalHeight === spec.height ? image : undefined;
   }
-  draw(ctx: CanvasRenderingContext2D, key: AssetKey, frame: number, dest: Rect, flip = false, trim = true): boolean {
-    const image = this.get(key);
+  draw(ctx: CanvasRenderingContext2D, key: AssetKey, frame: number, dest: Rect, flip = false, trim = true,
+       image: CanvasImageSource | undefined = this.get(key)): boolean {
     if (!image) return false;
     const spec = ASSET_MANIFEST[key];
     const index = Math.max(0, Math.min(spec.frames - 1, Math.floor(frame)));

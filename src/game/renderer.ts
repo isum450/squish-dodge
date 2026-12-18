@@ -1,13 +1,22 @@
-import { COLORS, GROUND_Y, HEIGHT, WIDTH } from './constants';
+import { ACHIEVEMENTS, COLORS, GROUND_Y, HEIGHT, PHASE_LABELS, SKINS, WIDTH } from './constants';
 import type { Engine } from './engine';
-import type { Obstacle } from './types';
-import { Assets, TERRAIN_TILES, type AssetKey } from './assets';
+import type { Obstacle, SkinId, Slant, SquishOrb } from './types';
+import { Assets, type AssetKey } from './assets';
+import { createLayer, drawGround, drawTitle, Scene } from './scene';
 import type { Preferences } from './settings';
 
 interface SpriteEffect { kind: 'dust' | 'confetti'; x: number; y: number; age: number; seed: number }
 
+// Pixel Adventure uses precisely these four greens across all five frog sheets.
+// Preserve the transparent margins, dark outline, white eyes and red markings.
+const FROG_TONES = new Map([
+  [0xa4cc42, 'light'], [0x72a11d, 'color'], [0x28860f, 'shade'], [0x076029, 'edge'],
+] as const);
+
 export class Renderer {
   readonly ctx: CanvasRenderingContext2D;
+  private scene = new Scene();
+  private tints = new Map<string, CanvasImageSource | null>();
   private lastGame?: Engine;
   private lastShape = 'NORMAL';
   private lastBonus = 0;
@@ -30,21 +39,24 @@ export class Renderer {
     c.clearRect(0, 0, WIDTH, HEIGHT); this.rect(0, 0, WIDTH, HEIGHT, COLORS.bg);
     c.save();
     if (this.preferences.shake && game.shake > 0) c.translate(Math.round((Math.random() - 0.5) * game.shake * 16), Math.round((Math.random() - 0.5) * game.shake * 16));
-    this.background(clock);
-    this.rect(0, GROUND_Y, WIDTH, 3, COLORS.mint);
-    this.rect(0, GROUND_Y + 3, WIDTH, 41, '#202942');
-    for (let row = 0; row < 3; row++) for (let x = -16; x < WIDTH; x += 32) {
-      this.rect(x + (row % 2) * 16, 361 + row * 14, 30, 11, '#2d3855');
-      this.rect(x + (row % 2) * 16 + 2, 363 + row * 14, 25, 1, '#3a4866');
+    const title = game.mode === 'title', sceneTime = title ? clock : game.time;
+    const terrain = this.assets.get('terrain');
+    if (!this.scene.draw(c, game.theme, game.phase, title, sceneTime, terrain)) {
+      this.background(sceneTime);
+      if (title) drawTitle(c);
+      drawGround(c, terrain);
     }
-    this.terrain();
+    if (!title) this.statusStrip(game);
     c.save(); c.beginPath(); c.rect(0, 36, WIDTH, 320); c.clip();
-    for (const o of game.obstacles) this.obstacle(o, clock);
+    if (game.mode === 'playing') this.messages(game);
     if (game.mode !== 'over') {
+      if (game.orb) this.orb(game.orb, game.time);
+      for (const o of game.obstacles) this.obstacle(o, sceneTime);
       if (game.mode === 'dying' && game.hitstop <= 0) {
         // Keep the 96px frame's transparent margins: the burst expands naturally.
         this.assets.draw(c, 'disappear', Math.floor(game.deathProgress * 7), { x: game.player.x - 48, y: GROUND_Y - game.player.h / 2 - 48, w: 96, h: 96 }, false, false);
       } else this.player(game, clock);
+      for (const o of game.obstacles) if (o.kind === 'slant' && o.warning > 0) this.landing(o, sceneTime);
     }
     this.drawEffects();
     for (const p of game.particles) { c.globalAlpha = Math.min(1, p.life / p.max * 2); this.rect(p.x, p.y, p.size, p.size, p.color); }
@@ -55,6 +67,82 @@ export class Renderer {
     c.restore();
     c.restore();
   }
+  private statusStrip(game: Engine): void {
+    this.rect(0, 376, WIDTH, 20, '#0d1328');
+    this.rect(0, 376, WIDTH, 1, '#384567');
+    for (const x of [88, 139, 231]) this.rect(x, 381, 1, 11, '#384567');
+    this.text(game.player.shape, 44, 391, 11, SKINS[game.meta.skin].color, 'center');
+    this.text(`P${game.phase}`, 114, 391, 11, '#bdc6f9', 'center');
+    this.text(`CLOSE ${game.closeCalls}`, 185, 391, 11, '#ffacdb', 'center');
+    this.text(`ORB ${game.orbCount}`, 276, 391, 11, '#ffe477', 'center');
+  }
+  private messages(game: Engine): void {
+    // Banners sit under both the warning band and the projectile drawing pass.
+    const c = this.ctx;
+    if (game.phaseBanner > 0) {
+      c.globalAlpha = Math.min(1, game.phaseBanner / 0.42, (1.8 - game.phaseBanner) / 0.13 + 0.1);
+      this.rect(68, 64, 184, 19, '#11152f');
+      for (const x of [68, 250]) this.rect(x, 64, 2, 19, '#ffe477');
+      this.text(`PHASE ${game.phase} · ${PHASE_LABELS[game.phase - 1]}`, 160, 78, 11, '#ffe477', 'center');
+      c.globalAlpha = 1;
+    }
+    if (game.badge) {
+      const name = ACHIEVEMENTS.find(a => a.id === game.badge)!.name;
+      c.globalAlpha = Math.min(1, game.badgeTime / 0.35);
+      this.rect(75, 87, 170, 18, '#11152f');
+      this.text(`BADGE: ${name}`, 160, 100, 11, '#a7ffca', 'center');
+      c.globalAlpha = 1;
+    }
+  }
+  private orb(orb: SquishOrb, time: number): void {
+    const { x, y } = orb;
+    const high = orb.kind === 'high_star';
+    const color = high ? '#ffe477' : '#54ffe4';
+    if (orb.life <= 1.5 && Math.floor(time * 10) % 2) this.ctx.globalAlpha = 0.32;
+    if (high) {
+      // Five-point star with a warm lower bevel.
+      this.rect(x + 5, y, 2, 10, color); this.rect(x + 4, y + 2, 4, 7, color);
+      this.rect(x, y + 4, 12, 2, color); this.rect(x + 2, y + 6, 8, 2, color);
+      this.rect(x + 3, y + 8, 6, 2, '#ffad3e');
+      this.rect(x + 2, y + 10, 2, 2, color); this.rect(x + 8, y + 10, 2, 2, color);
+      this.rect(x + 4, y + 4, 3, 2, '#fffade');
+    } else {
+      this.rect(x + 2, y, 8, 2, color); this.rect(x, y + 2, 12, 3, color);
+      this.rect(x + 1, y + 5, 10, 2, '#29ceb8'); this.rect(x + 3, y + 7, 6, 2, '#29ceb8');
+      this.rect(x + 5, y + 9, 2, 2, color); this.rect(x + 5, y + 4, 2, 5, color);
+      this.rect(x + 2, y + 2, 4, 2, '#e1fff9');
+    }
+    for (let i = 0; i < 3; i++) this.rect(x + 5 - i * 2, y - 9 + (high ? i : 2 - i) * 2, 2 + i * 4, 2, color);
+    this.ctx.globalAlpha = 1;
+  }
+  private tintedSheet(key: AssetKey, id: SkinId): CanvasImageSource | null {
+    const cacheKey = id + ':' + key;
+    const cached = this.tints.get(cacheKey);
+    if (cached !== undefined) return cached;
+    const image = this.assets.get(key);
+    if (!image) return null; // A pending image can become ready on the next frame.
+    const layer = createLayer(image.naturalWidth, image.naturalHeight);
+    if (layer) {
+      try {
+        const { canvas, ctx } = layer;
+        ctx.drawImage(image, 0, 0);
+        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const rgb = new Map<number, number>();
+        for (const [from, tone] of FROG_TONES) rgb.set(from, parseInt(SKINS[id][tone].slice(1), 16));
+        const d = pixels.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const tint = rgb.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
+          if (d[i + 3] === 0 || tint === undefined) continue;
+          d[i] = tint >> 16; d[i + 1] = (tint >> 8) & 255; d[i + 2] = tint & 255;
+        }
+        ctx.putImageData(pixels, 0, 0);
+        this.tints.set(cacheKey, canvas);
+        return canvas;
+      } catch { /* Fall through to palette-based pixel art on canvas readback failure. */ }
+    }
+    this.tints.set(cacheKey, null);
+    return null;
+  }
   private player(game: Engine, clock: number): void {
     const p = game.player, w = Math.round(p.w), h = Math.round(p.h), x = Math.round(p.x - w / 2), y = GROUND_Y - h;
     const pose: AssetKey = game.mode === 'dying' ? 'hit' : p.shape === 'SLIM' ? 'jump' : p.shape === 'FLAT' ? 'fall' : game.mode === 'playing' && game.input.direction !== 0 ? 'run' : 'idle';
@@ -63,10 +151,16 @@ export class Renderer {
     const frame = pose === 'hit' ? Math.floor((0.08 - game.hitstop) * 20) : Math.floor(animationTime * 20) % frames;
     // Per-frame alpha crops remove Run's varying 3..4px bottom padding.
     // The destination always ends at 356, including stretched/squashed poses.
-    if (this.assets.draw(this.ctx, pose, frame, { x, y, w, h }, p.facing < 0)) return;
-    this.rect(x + 3, y, w - 6, h, '#237d5c'); this.rect(x, y + 3, w, h - 6, '#237d5c');
-    this.rect(x + 2, y + 4, w - 4, h - 7, COLORS.mint); this.rect(x + 5, y + 2, w - 10, 3, '#a7ffca');
-    this.rect(x + 3, y + h - 6, w - 6, 3, '#31ba76');
+    const id = game.meta.skin, palette = SKINS[id];
+    if (id === 'mint') {
+      if (this.assets.draw(this.ctx, pose, frame, { x, y, w, h }, p.facing < 0)) return;
+    } else {
+      const sheet = this.tintedSheet(pose, id);
+      if (sheet && this.assets.draw(this.ctx, pose, frame, { x, y, w, h }, p.facing < 0, true, sheet)) return;
+    }
+    this.rect(x + 3, y, w - 6, h, palette.edge); this.rect(x, y + 3, w, h - 6, palette.edge);
+    this.rect(x + 2, y + 4, w - 4, h - 7, palette.color); this.rect(x + 5, y + 2, w - 10, 3, palette.light);
+    this.rect(x + 3, y + h - 6, w - 6, 3, palette.shade);
     const center = p.x + p.facing * 2, eyeY = y + Math.min(12, h * 0.32);
     if (p.shape === 'FLAT') {
       this.rect(center - 9, eyeY, 5, 2, '#112b30'); this.rect(center + 4, eyeY, 5, 2, '#112b30');
@@ -76,24 +170,51 @@ export class Renderer {
       this.rect(center - gap - 1 + p.facing, eyeY + 1, 1, 2, '#e9ffed'); this.rect(center + gap - 1 + p.facing, eyeY + 1, 1, 2, '#e9ffed');
     }
     this.rect(center - 2, eyeY + (p.shape === 'SLIM' ? 14 : p.shape === 'FLAT' ? 4 : 10), 4, 2, '#112b30');
-    if (game.mode === 'title' && Math.sin(clock * 3) > 0) this.rect(x - 4, GROUND_Y - 2, 3, 2, '#a7ffca');
+    if (game.mode === 'title' && Math.sin(clock * 3) > 0) this.rect(x - 4, GROUND_Y - 2, 3, 2, palette.light);
+  }
+  private landing(o: Slant, clock: number): void {
+    const color = Math.floor(clock * 9) % 2 ? '#ff9f43' : '#ffe477';
+    const x = o.targetX;
+    // Keep both tips visible even while the frog is standing on the target.
+    for (const side of [-1, 1]) {
+      const edge = x + 18 * side;
+      this.rect(edge - 2, GROUND_Y - 10, 5, 10, '#492039');
+      this.rect(edge - 1, GROUND_Y - 9, 3, 8, color);
+      this.rect(side < 0 ? edge : edge - 6, GROUND_Y - 3, 7, 2, color);
+    }
   }
   private obstacle(o: Obstacle, clock: number): void {
     const horizontal = o.kind === 'low' || o.kind === 'high';
-    const color = horizontal ? o.kind === 'low' ? COLORS.low : COLORS.high : COLORS.vertical;
+    const color = horizontal ? o.kind === 'low' ? COLORS.low : COLORS.high : o.kind === 'slant' ? '#ff9f43' : COLORS.vertical;
     if (o.warning > 0) {
       const blink = Math.floor(clock * 9) % 2 === 0;
-      this.ctx.globalAlpha = blink ? 0.8 : 0.3;
+      this.ctx.globalAlpha = blink ? 1 : 0.57;
       if (horizontal) {
         for (let x = 0; x < WIDTH; x += 9) this.rect(x, o.y + 8, 4, 1, color);
         this.rect(o.vx > 0 ? 0 : 286, o.y - 2, 34, 20, '#24243c');
         this.text(o.vx > 0 ? '! ▶' : '◀ !', o.vx > 0 ? 3 : 289, o.y + 11, 10, color);
       } else {
+        if (o.kind === 'slant') {
+          const k = (o.targetX - o.startCenterX) / (GROUND_Y - 36);
+          const offset = (clock * 36) % 10;
+          const end = GROUND_Y - 10;
+          for (let y = 60 + Math.floor(offset); y < end; y += 10) {
+            const x = o.startCenterX + k * (y - 36);
+            this.rect(x - 1, y, 2, Math.min(3, end - y), color);
+            if (y + 3 < end) this.rect(x + 3 * k - 1, y + 3, 2, Math.min(2, end - y - 3), '#ffe477');
+          }
+        }
         this.rect(o.x, 38, o.w, 3, color);
         this.rect(o.x, 38, 1, 22, color); this.rect(o.x + o.w - 1, 38, 1, 22, color);
         this.text('!', o.x + o.w / 2, 54, 12, color, 'center');
       }
       this.ctx.globalAlpha = 1; return;
+    }
+    if (o.kind === 'slant') {
+      for (let i = 0; i < 5; i++) {
+        const d = 11 + 5 * i;
+        this.rect(o.x + 12 - d * o.vx / o.vy - (5 - i), o.y + 12 - d, 10 - i * 2, 4, i % 2 ? '#ffe477' : '#ff9f43');
+      }
     }
     if (this.spriteObstacle(o, clock)) return;
     if (horizontal) {
@@ -127,17 +248,6 @@ export class Renderer {
     }
     c.restore();
   }
-  private terrain(): void {
-    const image = this.assets.get('terrain');
-    if (!image) return;
-    const c = this.ctx;
-    c.save(); c.beginPath(); c.rect(0, GROUND_Y, WIDTH, HEIGHT - GROUND_Y); c.clip();
-    for (let y = GROUND_Y; y < HEIGHT; y += 16) {
-      const t = y === GROUND_Y ? TERRAIN_TILES.surface : TERRAIN_TILES.fill;
-      for (let x = 0; x < WIDTH; x += 16) c.drawImage(image, t.x, t.y, t.w, t.h, x, y, 16, 16);
-    }
-    c.restore();
-  }
   private spriteObstacle(o: Obstacle, clock: number): boolean {
     const c = this.ctx;
     if (o.kind === 'gate') {
@@ -149,21 +259,26 @@ export class Renderer {
       c.restore(); return true;
     }
     const horizontal = o.kind === 'low' || o.kind === 'high';
-    const key: AssetKey = o.kind === 'low' ? 'saw' : o.kind === 'high' ? 'ball' : o.kind === 'heavy' ? 'spike' : 'rock';
+    const key: AssetKey = o.kind === 'low' ? 'saw' : o.kind === 'high' ? 'ball' : o.kind === 'heavy' || o.kind === 'slant' ? 'spike' : 'rock';
     if (!this.assets.get(key)) return false;
-    c.save(); c.shadowColor = horizontal ? o.kind === 'low' ? COLORS.low : COLORS.high : COLORS.vertical; c.shadowBlur = horizontal ? 6 : 3;
+    c.save();
     let drawn: boolean;
     if (horizontal) {
       const size = o.kind === 'low' ? 22 : 20, cx = o.x + o.w / 2, cy = o.y + o.h / 2;
       // Colors remain readable even in the same frame as a vertical block.
-      c.strokeStyle = c.shadowColor; c.lineWidth = 1; c.beginPath();
-      c.moveTo(cx - Math.sign(o.vx) * 24, cy); c.lineTo(cx, cy); c.stroke();
+      const color = o.kind === 'low' ? COLORS.low : COLORS.high;
+      this.rect(o.vx > 0 ? cx - 26 : cx, cy - 1, 26, 2, color);
+      this.rect(o.vx > 0 ? cx - 20 : cx + 8, cy + 3, 12, 1, color);
       if (o.kind === 'high') { c.translate(Math.round(cx), Math.round(cy)); c.rotate(clock * 4); drawn = this.assets.draw(c, key, 0, { x: -size / 2, y: -size / 2, w: size, h: size }); }
       else drawn = this.assets.draw(c, key, Math.floor(clock * 20) % 8, { x: cx - size / 2, y: cy - size / 2, w: size, h: size });
     } else {
       const blink = (clock + o.id * 0.17) % 2.6;
       const frame = blink < 2.4 ? 0 : Math.min(3, 1 + Math.floor((blink - 2.4) * 15));
       drawn = this.assets.draw(c, key, frame, o);
+      if (drawn) {
+        const color = o.kind === 'slant' ? '#ff9f43' : COLORS.vertical;
+        for (const edge of [o.x, o.x + o.w - 5]) this.rect(edge, o.y + o.h - 1, 5, 1, color);
+      }
     }
     c.restore(); return drawn;
   }

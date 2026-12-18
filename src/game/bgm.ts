@@ -1,10 +1,12 @@
+import { phaseAt } from './constants';
+
 export const BGM_STEPS = 64;
 export const BGM_MIX = 0.6;
 export const BGM_LOOKAHEAD = 0.1;
 export const BGM_INTERVAL_MS = 25;
 export interface MusicPhase { phase: number; bpm: number; hats: boolean; arp: boolean }
 export function musicPhase(time: number): MusicPhase {
-  const phase = time < 15 ? 1 : time < 35 ? 2 : time < 60 ? 3 : 4;
+  const phase = phaseAt(time);
   return { phase, bpm: [128, 136, 144, 152][phase - 1], hats: phase >= 2, arp: phase >= 3 };
 }
 export const midiToHz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12);

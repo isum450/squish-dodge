@@ -86,6 +86,16 @@ export class Audio {
   }
   warning(): void { this.tone(760, 760, 0.055); }
   coin(): void { this.tone(988, 988, 0.08); this.tone(1319, 1319, 0.13, 0.08); }
+  pickup(gold = false): void {
+    const notes = gold ? [784, 1047, 1568] : [659, 988];
+    notes.forEach((hz, i) => this.tone(hz, hz * 1.06, 0.095, i * 0.055, 'triangle'));
+  }
+  phaseUp(): void {
+    [392, 523, 659, 784].forEach((hz, i) => this.tone(hz, hz, i === 3 ? 0.16 : 0.06, i * 0.065));
+  }
+  badge(): void {
+    for (const hz of [523, 659, 784]) this.tone(hz, hz, 0.28, 0, 'sine');
+  }
   hit(): void {
     this.stopBgm();
     if (!this.muted && this.preferences.sfxEnabled && this.preferences.volume > 0 && this.context && this.output) {

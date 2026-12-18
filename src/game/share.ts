@@ -1,9 +1,25 @@
-interface Result { score: number; time: number; bestScore: number; newRecord: boolean }
+import type { GameMode, Rank } from './types';
+
+interface Result {
+  score: number; time: number; bestScore: number; newRecord: boolean;
+  gameMode?: GameMode; dailyDate?: string; rank?: Rank; phase?: number; closeCalls?: number; orbCount?: number;
+}
 const safe = (value: number) => Number.isFinite(value) ? Math.max(0, value) : 0;
 export function formatShareText(result: Result, url = ''): string {
   const lines = ['🐸 SQUISH DODGE', `SCORE ${Math.floor(safe(result.score)).toString().padStart(5, '0')} · TIME ${safe(result.time).toFixed(1)}s`];
-  if (result.newRecord) lines.push('NEW RECORD!');
+  if (result.newRecord) lines.push(result.gameMode === 'daily' ? 'DAILY BEST!' : 'NEW RECORD!');
   lines.push(`BEST ${Math.floor(safe(result.bestScore))}`);
+  if (result.gameMode) {
+    const date = result.dailyDate && /^\d{4}-\d{2}-\d{2}$/.test(result.dailyDate) ? ' ' + result.dailyDate : '';
+    lines.push(result.gameMode === 'daily' ? 'DAILY RUN' + date : 'CLASSIC');
+  }
+  const details = [
+    result.rank && `RANK ${result.rank}`,
+    result.phase !== undefined && `PHASE ${Math.floor(safe(result.phase))}`,
+    result.closeCalls !== undefined && `CLOSE ${Math.floor(safe(result.closeCalls))}`,
+    result.orbCount !== undefined && `ORB ${Math.floor(safe(result.orbCount))}`,
+  ].filter(Boolean);
+  if (details.length) lines.push(details.join(' · '));
   try { const parsed = new URL(url); if (['http:', 'https:'].includes(parsed.protocol) && parsed.hostname && !parsed.username && !parsed.password) lines.push(parsed.href); } catch { /* Omit non-web URLs. */ }
   return lines.join('\n');
 }
