@@ -115,3 +115,21 @@
 }
 .tetro-stage:fullscreen { width: 100vw; height: 100vh; border: 0; border-radius: 0; }
 .tetro-stage:fullscreen .tetro-fs-btn { position: absolute; bottom: 12px; right: 12px; }
+
+/* v2.3: the game page and every static page share the portal cream background. The cabinet and content cards stay dark. */
+html:has(body.game-page, body.static-page) { background: #f6f4ec; color-scheme: light; }
+body.game-page, body.static-page { background: #f6f4ec; color: #111318; }
+.game-page .machine { color-scheme: dark; }
+.game-page .desktop-help, .game-page .page-note { color: #545149; }
+.game-page .desktop-help i { color: #8a8576; }
+.game-page .desktop-help kbd { border-color: #111318; background: #fffdf5; color: #111318; }
+:is(.game-page, .static-page) .guide-jump a { color: #545149; }
+:is(.game-page, .static-page) .guide-jump a:hover { color: #111318; text-decoration: underline; }
+:is(.game-page, .static-page) .guide-heading h1 { color: #111318; }
+:is(.game-page, .static-page) .guide-heading > p:last-child { color: #545149; }
+:is(.game-page, .static-page) .kicker { color: #007a48; }
+:is(.game-page, .static-page) .site-footer { border-top-color: #d5d0bf; color: #545149; }
+:is(.game-page, .static-page) .site-footer a { color: #111318; }
+:is(.game-page, .static-page) .site-footer a:hover { color: #007a48; }
+:is(.game-page, .static-page) .guide-jump a:focus-visible, :is(.game-page, .static-page) .site-footer a:focus-visible { outline-color: #111318; }
+:is(.game-page, .static-page) .effective-date { color: #545149; }
