@@ -542,17 +542,21 @@ check('v2.1 home: static center badge, launch to /games and three reading links'
   assert.equal(website.url, origin + '/');
 });
 
-check('v2.1 game list: one playable card, optional best score and collection metadata', () => {
+check('v2.3 game list: pixel cartridge catalog with one playable card, optional best score and collection metadata', () => {
   const catalog = pages.games;
-  assert.match(catalog, /<h1>게임 목록<\/h1>/);
+  assert.match(catalog, /<h1 id="catalog-title">카트리지 카탈로그<\/h1>/);
+  assert.doesNotMatch(catalog, /catalog-heading|class="hero|data-filter|id="lucky"/);
   assert.equal((catalog.match(/<h1[\s>]/gi) ?? []).length, 1);
   assert.match(catalog, /<a href="\/games" aria-current="page">게임<\/a>/);
   const games = catalog.match(/<section id="games"[^>]*>([\s\S]+?)<\/section>/)[1];
   assert.equal((games.match(/class="game-card"/g) ?? []).length, 1);
-  assert.match(games, /NO\. 001[\s\S]+<h2>SQUISH DODGE<\/h2>/);
-  assert.match(games, /<img class="game-cover" src="\/og-card\.png"/);
+  assert.match(catalog, /<span class="cart-count">001 CARTRIDGE<\/span>/);
+  assert.match(games, /<h2>SQUISH DODGE<\/h2>[\s\S]+NO\. 001/);
+  assert.match(games, /class="cart-cover" aria-hidden="true"[\s\S]+class="cover-no">NO\.001</);
+  for (const sprite of ['s-frog', 's-rock', 's-saw']) assert.ok(games.includes(`spr ${sprite}`), sprite);
+  assert.match(games, /href="\/assets\/pixel-adventure\/terrain\.png"/);
   assert.match(games, /class="pixel-button game-play" href="\/squish-dodge"/);
-  assert.match(games, /href="\/squish-dodge#guide">공략 보기/);
+  assert.match(games, /href="\/squish-dodge#guide">[\s\S]*?공략 보기<\/a>/);
   assert.match(games, /id="best-score"[^>]*\bhidden>/);
   assert.match(catalog, /localStorage\.getItem\('squish_dodge_best_score'\)/);
   for (const tag of ['회피 서바이벌', '1판 약 30초~1분', '키보드 · 터치']) assert.ok(games.includes(tag));
