@@ -1,5 +1,6 @@
 // Exercise the real TypeScript modules without a test runtime dependency.
 import assert from 'node:assert/strict';
+import { runInNewContext } from 'node:vm';
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import ts from 'typescript';
 const output = new URL('../.vite/verification/', import.meta.url);
@@ -361,10 +362,10 @@ check('v1.2 share text: score/time/record/best, valid web URL only and invalid n
   assert.equal(await shareResult('text', { legacyCopy: () => false, nativeShare: async () => { throw Error('cancelled'); } }), 'failed');
   checks++; console.log('PASS v1.2 share fallback order: clipboard, execCommand, native share, safe cancellation');
 }
-const brandImages = await Promise.all(['favicon.png', 'apple-touch-icon.png', 'og-card.png'].map(name => readFile(new URL(`../public/${name}`, import.meta.url))));
+const brandImages = await Promise.all(['favicon.png', 'apple-touch-icon.png', 'og-card.png', 'tetro-beat-card.png'].map(name => readFile(new URL(`../public/${name}`, import.meta.url))));
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 check('v1.2 branding PNGs and favicon and absolute OG/Twitter metadata', () => {
-  for (const [index, [w, h]] of [[64, 64], [180, 180], [1200, 630]].entries()) {
+  for (const [index, [w, h]] of [[64, 64], [180, 180], [1200, 630], [1200, 630]].entries()) {
     const b = brandImages[index]; assert.equal(b.subarray(0, 8).toString('hex'), '89504e470d0a1a0a'); assert.equal(b.readUInt32BE(16), w); assert.equal(b.readUInt32BE(20), h);
   }
   for (const path of ['/favicon.png', '/apple-touch-icon.png', 'https://ocdol.com/og-card.png']) assert.ok(html.includes(path));
@@ -491,7 +492,7 @@ check('v1.3 visibility/blur: stop preview and timer immediately, no background b
 const readSource = name => readFile(new URL(`../${name}`, import.meta.url), 'utf8');
 const origin = 'https://ocdol.com';
 const pageNames = ['faq', 'devlog', 'about', 'contact', 'privacy', 'terms'];
-const redirectNames = ['games', 'squish-dodge', ...pageNames];
+const redirectNames = ['games', 'squish-dodge', 'tetro-beat', ...pageNames];
 const routes = { index: '/', ...Object.fromEntries(redirectNames.map(name => [name, '/' + name])) };
 const pages = Object.fromEntries(await Promise.all(
   [...Object.keys(routes), '404'].map(async name => [name, await readSource(`${name}.html`)]),
@@ -542,15 +543,24 @@ check('v2.1 home: static center badge, launch to /games and three reading links'
   assert.equal(website.url, origin + '/');
 });
 
-check('v2.3 game list: pixel cartridge catalog with one playable card, optional best score and collection metadata', () => {
+check('v2.3 game list: pixel cartridge catalog with two playable cards, optional best score and collection metadata', () => {
   const catalog = pages.games;
   assert.match(catalog, /<h1 id="catalog-title">카트리지 카탈로그<\/h1>/);
   assert.doesNotMatch(catalog, /catalog-heading|class="hero|data-filter|id="lucky"/);
   assert.equal((catalog.match(/<h1[\s>]/gi) ?? []).length, 1);
   assert.match(catalog, /<a href="\/games" aria-current="page">게임<\/a>/);
   const games = catalog.match(/<section id="games"[^>]*>([\s\S]+?)<\/section>/)[1];
-  assert.equal((games.match(/class="game-card"/g) ?? []).length, 1);
-  assert.match(catalog, /<span class="cart-count">001 CARTRIDGE<\/span>/);
+  assert.equal((games.match(/class="game-card"/g) ?? []).length, 2);
+  const second = games.split('<li class="game-card">')[2];
+  assert.match(second, /class="cover-no">NO\.002</);
+  assert.match(second, /<h2>TETRO BEAT<\/h2>[\s\S]+NO\. 002 · 리듬 아케이드/);
+  for (const text of ['href="/tetro-beat-card.png"', '3스테이지 · 무한 모드', '키보드 · 터치',
+    'class="pixel-button game-play" href="/tetro-beat"', 'href="/tetro-beat#guide"', '공략 보기']) {
+    assert.ok(second.includes(text), text);
+  }
+  assert.match(second, /id="best-score-tetro-beat"[^>]*\bhidden>/);
+  assert.match(catalog, /localStorage\.getItem\('tetro-beat-best-v1'\)/);
+  assert.match(catalog, /<span class="cart-count">002 CARTRIDGES<\/span>/);
   assert.match(games, /<h2>SQUISH DODGE<\/h2>[\s\S]+NO\. 001/);
   assert.match(games, /class="cart-cover" aria-hidden="true"[\s\S]+class="cover-no">NO\.001</);
   for (const sprite of ['s-frog', 's-rock', 's-saw']) assert.ok(games.includes(`spr ${sprite}`), sprite);
@@ -568,7 +578,31 @@ check('v2.3 game list: pixel cartridge catalog with one playable card, optional 
   assert.equal(collection.mainEntity['@type'], 'ItemList');
   assert.deepEqual(collection.mainEntity.itemListElement, [
     { '@type': 'ListItem', position: 1, name: 'NO. 001 SQUISH DODGE', url: origin + '/squish-dodge' },
+    { '@type': 'ListItem', position: 2, name: 'NO. 002 TETRO BEAT', url: origin + '/tetro-beat' },
   ]);
+});
+
+check('catalog scores: legacy fallback, safe maxima, corrupt data and back navigation', () => {
+  const records = new Map([['squish_dodge_best_score', '1234'], ['tetro-beat-opus2-best', '{"pop":{"score":999}}']]);
+  const badges = {};
+  let restore;
+  runInNewContext(pages.games.match(/<script>([\s\S]*?)<\/script>/)[1], {
+    document: { getElementById: id => badges[id] = { querySelector() { return this; } } },
+    localStorage: { getItem: key => records.get(key) ?? null },
+    window: { addEventListener(name, fn) { if (name === 'pageshow') restore = fn; } },
+  });
+  const badge = badges['best-score-tetro-beat'];
+  assert.equal(badge.textContent, '999');
+  records.set('tetro-beat-best-v1', '{"pop":{"score":100},"cyber":{"score":2345},"bad":{"score":1e20}}');
+  restore({ persisted: true });
+  assert.equal(badge.hidden, false);
+  assert.equal(badge.textContent, '2,345');
+  for (const invalid of ['{', 'null', '{"pop":{"score":0},"cyber":{"score":"12"}}']) {
+    records.set('tetro-beat-best-v1', invalid);
+    restore({ persisted: true });
+    assert.equal(badge.hidden, true);
+    assert.equal(badges['best-score'].textContent, '1,234');
+  }
 });
 
 check('v2.0 game route: preserved cabinet entry and useful static guide with a single h1', () => {
@@ -587,7 +621,26 @@ check('v2.0 game route: preserved cabinet entry and useful static guide with a s
   assert.equal(game.image, origin + '/og-card.png');
 });
 
-check('v2.1 navigation: ten pages use root-absolute clean routes and valid fragments', () => {
+const hostedGame = await readSource('public/play/tetro-beat.html');
+check('TETRO BEAT: hosted game, public guide and structured metadata', () => {
+  const source = pages['tetro-beat'];
+  assert.match(source, /<iframe[^>]+src="\/play\/tetro-beat\.html"/);
+  assert.match(source, /<script type="module" src="\/src\/tetro-host\.ts"><\/script>/);
+  assert.match(hostedGame, /<head>[\s\S]*?<meta name="robots" content="noindex" \/>[\s\S]*?<\/head>/);
+  assert.equal((source.match(/<h1[\s>]/gi) ?? []).length, 1);
+  const guide = source.match(/<article id="guide"[^>]*>([\s\S]*?)<\/article>/)[1];
+  assert.ok((guide.replace(/<[^>]+>/g, '').match(/[가-힣]/g) ?? []).length >= 1000);
+  for (const word of ['TETRO BEAT란?', '조작 방법', 'DOUBLE!', 'PERFECT ±55ms', 'GREAT ±115ms',
+    'GOOD ±180ms', '10×16', 'LINE CLEAR FEVER ×2', '500×n²', 'MATRIX RESET', 'PIXEL POP 112 BPM',
+    'CYBER TETRO 128 BPM', 'ENDLESS ACCEL 116→184 BPM', 'localStorage', 'Changelog']) assert.ok(guide.includes(word), word);
+  const game = structuredData(source);
+  assert.equal(game['@type'], 'VideoGame');
+  assert.equal(game.name, 'TETRO BEAT');
+  assert.equal(game.url, origin + '/tetro-beat');
+  assert.equal(game.image, origin + '/tetro-beat-card.png');
+});
+
+check('v2.1 navigation: eleven pages use root-absolute clean routes and valid fragments', () => {
   const pagesByRoute = new Map(Object.entries(routes).map(([name, path]) => [path, pages[name]]));
   for (const [name, source] of Object.entries(pages)) {
     const headers = [...source.matchAll(/<header class="site-header(?: site-header--home)?">([\s\S]*?)<\/header>/g)];
@@ -595,7 +648,8 @@ check('v2.1 navigation: ten pages use root-absolute clean routes and valid fragm
     assert.match(headers[0][1], /aria-label="ocdol 홈"/, name);
     assert.match(headers[0][1], /<img class="brand-badge" src="\/ocdol-badge\.svg" width="24" height="24" alt="" \/><span class="brand-name">ocdol<\/span>/, name);
     const isPortal = name === 'index' || name === 'games';
-    const expectedNav = isPortal ? portalNav : name === 'squish-dodge' ? gameNav : staticNav;
+    const isGame = name === 'squish-dodge' || name === 'tetro-beat';
+    const expectedNav = isPortal ? portalNav : isGame ? gameNav : staticNav;
     assert.deepEqual(anchorLinks(headers[0][1]), expectedNav, name);
     const footers = [...source.matchAll(/<footer class="site-footer">([\s\S]*?)<\/footer>/g)];
     assert.equal(footers.length, 1, name + ' site footer');
@@ -624,13 +678,15 @@ check('v2.1 navigation: ten pages use root-absolute clean routes and valid fragm
       assert.ok(source.includes('name="robots" content="noindex"'));
       assert.equal(canonical(source), undefined);
       assert.match(source, /<li><a href="\/games">게임 목록<\/a><\/li>/);
+      assert.match(source, /<li><a href="\/tetro-beat">TETRO BEAT 플레이하기<\/a><\/li>/);
       assert.match(source, /<li><a href="\/squish-dodge">SQUISH DODGE 플레이하기<\/a><\/li>/);
       continue;
     }
     assert.equal(canonical(source), origin + routes[name], name);
     assert.ok(source.includes('property="og:url" content="' + origin + routes[name] + '"'), name);
-    assert.ok(source.includes('property="og:image" content="' + origin + '/og-card.png"'), name);
-    if (isPortal || name === 'squish-dodge') assert.ok(source.includes('name="twitter:image" content="' + origin + '/og-card.png"'), name);
+    const image = origin + (name === 'tetro-beat' ? '/tetro-beat-card.png' : '/og-card.png');
+    assert.ok(source.includes('property="og:image" content="' + image + '"'), name);
+    if (isPortal || isGame) assert.ok(source.includes('name="twitter:image" content="' + image + '"'), name);
   }
 });
 check('v1.5 trust and content pages: public contacts, privacy disclosures and original guides', () => {
@@ -674,7 +730,7 @@ check('v2.1 game navigation: inert only while playing, no duplicate masthead or 
   assert.match(mainSource, /if \(lastMode !== game\.mode\) \{[\s\S]+const playing = game\.mode === 'playing';/);
   assert.match(mainSource, /for \(const element of pageNavigation\) \{\s+element\.inert = playing;\s+if \(playing\) element\.dataset\.playing = 'true';\s+else delete element\.dataset\.playing;/);
 });
-check('v2.1 build and SEO: ten Vite inputs and nine sitemap canonicals', () => {
+check('v2.1 build and SEO: eleven Vite inputs and ten sitemap canonicals', () => {
   const ast = ts.createSourceFile('vite.config.ts', viteSource, ts.ScriptTarget.Latest, true);
   const properties = [];
   function visit(node) { if (ts.isPropertyAssignment(node)) properties.push(node); ts.forEachChild(node, visit); }
@@ -689,6 +745,7 @@ check('v2.1 build and SEO: ten Vite inputs and nine sitemap canonicals', () => {
     main: 'index.html',
     games: 'games.html',
     squishDodge: 'squish-dodge.html',
+    tetroBeat: 'tetro-beat.html',
     ...Object.fromEntries(pageNames.map(name => [name, name + '.html'])),
     notFound: '404.html',
   });
@@ -698,14 +755,14 @@ check('v2.1 build and SEO: ten Vite inputs and nine sitemap canonicals', () => {
   assert.match(sitemapSource, /^<\?xml version="1.0" encoding="UTF-8"\?>/);
   assert.match(sitemapSource, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
   const sitemapEntries = [...sitemapSource.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>\s*<\/url>/g)];
-  assert.equal((sitemapSource.match(/<url>/g) ?? []).length, 9);
+  assert.equal((sitemapSource.match(/<url>/g) ?? []).length, 10);
   assert.deepEqual(sitemapEntries.map(match => match[1]).sort(), Object.keys(routes).map(name => canonical(pages[name])).sort());
   for (const [, url, lastmod] of sitemapEntries) {
-    assert.equal(lastmod, url === origin + '/squish-dodge' ? '2026-12-18' : '2026-12-12', url);
+    assert.equal(lastmod, [origin + '/games', origin + '/tetro-beat'].includes(url) ? '2026-12-20' : url === origin + '/squish-dodge' ? '2026-12-18' : '2026-12-12', url);
   }
   assert.match(sitemapSource.trim(), /<\/urlset>$/);
 });
-check('v2.1 Workers Static Assets: custom 404 and eight legacy 301 redirects', () => {
+check('v2.1 Workers Static Assets: custom 404 and nine legacy 301 redirects', () => {
   const { config, error } = ts.parseConfigFileTextToJson('wrangler.jsonc', wranglerSource);
   assert.equal(error, undefined);
   assert.equal(config.name, 'squish-dodge');

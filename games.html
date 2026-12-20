@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#ffc800" />
-    <meta name="description" content="ocdol 카트리지 카탈로그에서 지금 플레이할 수 있는 웹 게임을 고르세요. 첫 번째 게임은 픽셀 회피 서바이벌 SQUISH DODGE입니다." />
+    <meta name="description" content="ocdol 카트리지 카탈로그에서 지금 플레이할 수 있는 웹 게임을 고르세요. 픽셀 회피 서바이벌 SQUISH DODGE와 칩튠 리듬 아케이드 TETRO BEAT를 즐겨 보세요." />
     <title>게임 목록 · ocdol</title>
     <link rel="icon" type="image/svg+xml" href="/ocdol-badge.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
@@ -45,6 +45,12 @@
               "position": 1,
               "name": "NO. 001 SQUISH DODGE",
               "url": "https://ocdol.com/squish-dodge"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "NO. 002 TETRO BEAT",
+              "url": "https://ocdol.com/tetro-beat"
             }
           ]
         }
@@ -79,7 +85,7 @@
           <div>
             <h1 id="catalog-title">카트리지 카탈로그</h1>
           </div>
-          <span class="cart-count">001 CARTRIDGE</span>
+          <span class="cart-count">002 CARTRIDGES</span>
         </div>
         <ol class="cart-grid">
           <li class="game-card">
@@ -119,6 +125,35 @@
               </div>
             </div>
           </li>
+          <li class="game-card">
+            <div class="cart-cover tetro-cover" aria-hidden="true">
+              <span class="cover-no">NO.002</span>
+              <span class="cover-title"><span class="t1">TETRO</span><span class="t2">BEAT</span></span>
+              <svg class="cv tetro-lanes" viewBox="636 65 378 486" preserveAspectRatio="none">
+                <image href="/tetro-beat-card.png" width="1200" height="630" />
+              </svg>
+              <svg class="cv tetro-matrix" viewBox="1012 229 144 322">
+                <image href="/tetro-beat-card.png" width="1200" height="630" />
+              </svg>
+              <span class="cover-play"><svg class="pxi"><use href="#i-play"/></svg></span>
+            </div>
+            <div class="cart-body">
+              <h2>TETRO BEAT</h2>
+              <p class="cart-genre">NO. 002 · 리듬 아케이드</p>
+              <p class="cart-desc">4개 레인의 판정선 모양을 한 번에 바꾸며 정박에 블록을 쳐내는 16-bit 칩튠 리듬 게임입니다. PERFECT 블록을 매트릭스에 쌓아 한 줄을 채우면 FEVER ×2가 터집니다.</p>
+              <ul class="cart-meta" aria-label="게임 정보">
+                <li><svg class="pxi" aria-hidden="true"><use href="#i-clock"/></svg>3스테이지 · 무한 모드</li>
+                <li><svg class="pxi" aria-hidden="true"><use href="#i-gamepad"/></svg>키보드 · 터치</li>
+                <li><svg class="pxi" aria-hidden="true"><use href="#i-user"/></svg>1인</li>
+              </ul>
+              <ul class="cart-tags" aria-label="태그"><li>리듬</li><li>퍼즐</li><li>칩튠</li><li>FEVER ×2</li></ul>
+              <p id="best-score-tetro-beat" class="score-badge" hidden>내 최고 기록 <strong></strong>점</p>
+              <div class="game-actions">
+                <a class="pixel-button game-play" href="/tetro-beat" aria-label="TETRO BEAT 플레이"><svg class="pxi" aria-hidden="true"><use href="#i-play"/></svg>플레이</a>
+                <a class="text-link game-guide-link" href="/tetro-beat#guide"><svg class="pxi" aria-hidden="true"><use href="#i-book"/></svg>공략 보기</a>
+              </div>
+            </div>
+          </li>
         </ol>
         <p class="catalog-note">게임은 설치 없이 브라우저에서 실행됩니다. 조작과 기록 저장이 궁금하다면 <a href="/faq">FAQ</a>를 확인하세요.</p>
       </section>
@@ -142,7 +177,20 @@
       (() => {
         const badge = document.getElementById('best-score');
         const number = badge.querySelector('strong');
+        const tetroBadge = document.getElementById('best-score-tetro-beat');
         const update = () => {
+          let best = 0;
+          try {
+            const raw = localStorage.getItem('tetro-beat-best-v1') ?? localStorage.getItem('tetro-beat-opus2-best');
+            for (const v of Object.values(JSON.parse(raw) ?? {})) {
+              if (Number.isSafeInteger(v?.score) && v.score > best) best = v.score;
+            }
+          } catch {
+            // Ignore invalid records or unavailable storage.
+          }
+          tetroBadge.hidden = best === 0;
+          if (best) tetroBadge.querySelector('strong').textContent = best.toLocaleString('ko-KR');
+
           let stored;
           try {
             stored = localStorage.getItem('squish_dodge_best_score');

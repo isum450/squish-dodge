@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#140b2e" />
+    <meta name="description" content="네 레인의 모양을 맞춰 정박에 블록을 쳐내세요. 매트릭스를 채우면 FEVER ×2가 시작됩니다." />
+    <title>TETRO BEAT · 16-bit 칩튠 리듬 아케이드</title>
+    <link rel="icon" type="image/svg+xml" href="/ocdol-badge.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href="https://ocdol.com/tetro-beat" />
+    <meta property="og:url" content="https://ocdol.com/tetro-beat" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="TETRO BEAT" />
+    <meta property="og:description" content="네 레인의 모양을 맞춰 정박에 블록을 쳐내세요. 매트릭스를 채우면 FEVER ×2가 시작됩니다." />
+    <meta property="og:image" content="https://ocdol.com/tetro-beat-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="TETRO BEAT" />
+    <meta name="twitter:description" content="네 레인의 모양을 맞춰 정박에 블록을 쳐내세요. 매트릭스를 채우면 FEVER ×2가 시작됩니다." />
+    <meta name="twitter:image" content="https://ocdol.com/tetro-beat-card.png" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" />
+    <link rel="stylesheet" href="/src/static-page.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "TETRO BEAT",
+        "url": "https://ocdol.com/tetro-beat",
+        "image": "https://ocdol.com/tetro-beat-card.png",
+        "description": "네 레인의 모양을 맞춰 정박에 블록을 쳐내세요. 매트릭스를 채우면 FEVER ×2가 시작됩니다.",
+        "genre": ["Rhythm", "Arcade", "Puzzle"],
+        "playMode": "SinglePlayer",
+        "applicationCategory": "Game",
+        "operatingSystem": "Web Browser",
+        "inLanguage": "ko",
+        "isAccessibleForFree": true,
+        "publisher": {
+          "@type": "Organization",
+          "name": "POCKET ARCADE"
+        }
+      }
+    </script>
+  </head>
+  <body class="static-page tetro-page">
+    <header class="site-header">
+      <nav aria-label="주요 메뉴">
+        <a class="brand-link" href="/" aria-label="ocdol 홈">
+          <img class="brand-badge" src="/ocdol-badge.svg" width="24" height="24" alt="" /><span class="brand-name">ocdol</span>
+        </a>
+        <div class="nav-links">
+          <a href="/games">게임</a>
+          <a href="#guide">가이드</a>
+          <a href="/faq">FAQ</a>
+          <a href="/devlog">개발 노트</a>
+          <a href="/about">소개</a>
+          <a href="/contact">문의</a>
+        </div>
+      </nav>
+    </header>
+    <main id="tetro-stage" class="tetro-stage" aria-label="TETRO BEAT 게임">
+      <iframe id="tetro-frame" class="tetro-frame" src="/play/tetro-beat.html" title="TETRO BEAT 게임 화면" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    </main>
+    <p class="guide-jump"><a href="#guide">▼ 플레이 가이드 · 조작 &amp; FEVER 공략 보기</a> <button type="button" id="tetro-fullscreen" class="tetro-fs-btn">⛶ 전체 화면</button></p>
+    <article id="guide" class="static-content game-guide" aria-label="TETRO BEAT 플레이 가이드">
+      <header class="guide-heading"><p class="kicker">PLAYER’S HANDBOOK · v1.0</p><h1>TETRO BEAT · 모양을 맞추고, 정박에 쳐라.</h1><p>네 레인이 하나로 움직이는 16-bit 칩튠 리듬 아케이드.</p></header>
+      <section class="content-card">
+        <h2>TETRO BEAT란?</h2>
+        <p>첫 번째 레인에 노란 정사각형이 떨어진다면 아래쪽 방향키를 눌러 보세요. 네 레인의 판정선이 모두 정사각형으로 바뀝니다. 이제 노란 블록이 판정선에 닿는 순간에 맞춰 한 번만 치세요. 다음 블록도 정사각형이라면 모양은 그대로 두고 박자에 맞춰 다시 치면 됩니다.</p>
+        <p>블록은 기본적으로 1→2→3→4 순서로 레인을 따라 흐릅니다. 시선은 판정선 바로 위에 두고 다음 레인의 색과 윤곽을 미리 읽어 보세요. 하늘색 막대 I, 노란 정사각형 O, 보라색 T, 주황색 L까지 네 종류의 테트로미노가 등장합니다. 처음에는 입으로 ‘바꾸고, 치고’를 세며 두 동작을 나누는 2박자 리듬을 익혀 보세요.</p>
+      </section>
+      <section class="content-card">
+        <h2>조작 방법 · PC / 모바일</h2>
+        <p><strong>4방향 즉시 전환</strong>에서는 ←=I, ↑=T, →=L, ↓=O입니다. 왼손으로 A, W, D, S를 눌러도 각각 같은 모양이 선택됩니다. 오른손은 Space 또는 Enter 위에 두고 정박에 타격하세요. 방향키를 누른 손을 떼어도 선택한 모양은 유지됩니다.</p>
+        <p>Tab이나 C를 누르면 좌우 순환 모드로 바뀝니다. 오른쪽 키로 I에서 O, T, L을 거쳐 다시 I로 돌아오며 왼쪽 키는 반대로 움직입니다. 막대에서 주황색 블록으로 바꿀 때는 왼쪽을 한 번만 누르세요. 다시 Tab이나 C를 누르면 네 방향으로 바로 고를 수 있습니다.</p>
+        <p>모바일에서는 화면 아래 D-패드로 모양을 고르고 반대쪽 엄지로 HIT! 버튼을 누르세요. 키보드에서는 P로 일시정지하거나 이어서 연주하고 M으로 소리를 켜거나 끕니다. R은 현재 스테이지를 처음부터 다시 시작하고 Esc는 스테이지 선택 메뉴로 돌아갑니다. 다른 탭으로 이동하면 연주가 자동으로 멈춥니다.</p>
+      </section>
+      <section class="content-card">
+        <h2>판정 기준 &amp; DOUBLE!</h2>
+        <p>시작할 때 들리는 3·2·1·GO! 카운트다운에 맞춰 손으로 박자를 짚어 보세요. 모양이 맞으면 정박에서 얼마나 일찍 또는 늦게 쳤는지에 따라 다음 세 판정 중 가장 좋은 판정을 받습니다.</p>
+        <ul>
+          <li><strong>PERFECT ±55ms</strong> 이내는 기본 300점입니다.</li>
+          <li><strong>GREAT ±115ms</strong> 이내는 기본 200점입니다.</li>
+          <li><strong>GOOD ±180ms</strong> 이내는 기본 100점입니다.</li>
+        </ul>
+        <p>EARLY가 자주 뜨면 타격을 조금 늦추고 LATE가 뜨면 모양을 한발 먼저 골라 두세요. 판정 시간 안에 다른 모양으로 치면 WRONG SHAPE!, 그대로 흘려보내면 MISS!가 됩니다. 두 경우 모두 콤보가 끊기고 그루브가 각각 9와 8만큼 줄어듭니다. 그루브가 바닥나면 연주가 끝납니다.</p>
+        <p>같은 모양 두 개가 나란히 내려올 때는 높이를 확인하세요. 동시에 도착하는 두 블록은 한 번의 타격으로 함께 처리하는 DOUBLE!입니다. 두 블록이 각각 점수와 콤보에 반영되므로 두 번째 타격을 서두르지 말고 다음 모양을 확인하세요.</p>
+      </section>
+      <section class="content-card">
+        <h2>10×16 매트릭스 &amp; LINE CLEAR FEVER ×2</h2>
+        <p>PERFECT와 GREAT로 친 블록은 가로 열 칸, 세로 열여섯 칸의 매트릭스로 날아갑니다. 게임이 블록을 돌려 가며 최적의 자리를 찾아 자동으로 배치합니다. GOOD도 콤보를 이어 주지만 매트릭스에 블록을 보내지는 않습니다.</p>
+        <p>빈틈없이 가로줄을 채우면 고속 아르페지오가 들리며 피버가 시작됩니다. 동시에 지운 줄 수를 n이라고 하면 보너스는 500×n²점입니다. 한 줄은 오백 점, 두 줄을 한꺼번에 지우면 이천 점입니다. 한 줄이면 네 박, 두 줄 이상이면 여덟 박 동안 타격 점수가 두 배가 됩니다. 콤보 배율은 열 개마다 십 퍼센트씩 올라 백 콤보에서 두 배에 도달합니다.</p>
+        <p>오답과 미스는 피버를 즉시 끝내고 빈자리에 가비지 블록을 남길 수 있습니다. 더 놓을 공간이 없어지면 MATRIX RESET과 함께 매트릭스가 비워집니다. 판이 높이 쌓여도 연주는 계속되니 판정선에 집중하세요.</p>
+      </section>
+      <section class="content-card">
+        <h2>스테이지 3종 &amp; 랭크</h2>
+        <p><strong>PIXEL POP 112 BPM</strong>에서 네 방향을 익힌 뒤 <strong>CYBER TETRO 128 BPM</strong>에서 더 빠른 전환에 도전하세요. 두 곡은 각각 스물여덟 마디입니다. <strong>ENDLESS ACCEL 116→184 BPM</strong>은 그루브가 남아 있는 동안 이어지는 무한 모드입니다.</p>
+        <p>정확도는 (PERFECT 수 + GREAT 수 × 0.7 + GOOD 수 × 0.4) ÷ 전체 판정 수 × 100으로 계산합니다. 오답과 미스도 전체 판정 수에 들어갑니다. 정확도가 95% 이상이면 S, 85% 이상이면 A, 70% 이상이면 B, 그 아래는 C입니다. 일반 두 곡은 완주하지 못하면 정확도와 관계없이 C를 받습니다.</p>
+        <p>스테이지별 최고 기록은 현재 브라우저의 localStorage에 저장됩니다. 게임 목록에는 그중 가장 높은 점수가 표시됩니다. 같은 기기라도 다른 브라우저에서 열거나 사이트 데이터를 지우면 기존 기록이 보이지 않을 수 있습니다.</p>
+      </section>
+      <section class="content-card">
+        <h2>더 알아보기 · FAQ &amp; 개발 노트</h2>
+        <p>소리와 기록 저장에 관한 질문은 <a href="/faq">FAQ</a>에서 확인하세요. <a href="/devlog">개발 노트</a>에서 게임 제작 이야기를 읽거나 <a href="/games">게임 목록</a>에서 다음 게임을 고를 수 있습니다.</p>
+      </section>
+      <section class="content-card">
+        <h2>업데이트 기록 · Changelog</h2>
+        <ul class="changelog"><li><strong>v1.0</strong> · TETRO BEAT 정식판을 출시하고 ocdol.com 카탈로그에 등록했습니다.</li></ul>
+      </section>
+    </article>
+    <footer class="site-footer">
+      <nav aria-label="사이트 안내">
+        <a href="/">포털 홈</a>
+        <a href="/games">게임 목록</a>
+        <a href="/faq">FAQ</a>
+        <a href="/devlog">개발 노트</a>
+        <a href="/about">소개</a>
+        <a href="/contact">문의</a>
+        <a href="/privacy">개인정보처리방침</a>
+        <a href="/terms">이용약관</a>
+      </nav>
+      <p>POCKET ARCADE · ocdol.com</p>
+    </footer>
+    <script type="module" src="/src/tetro-host.ts"></script>
+  </body>
+</html>

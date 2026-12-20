@@ -288,6 +288,17 @@ img { display: block; image-rendering: pixelated; }
 .cover-title span { display: block; }
 .cover-title .t1 { color: #5cf08a; }
 
+/* Reframe the two play areas of the wide share image for a square cartridge. */
+.tetro-cover { background: repeating-conic-gradient(#140b2e 0 25%, #1b1140 0 50%) 0 0 / 36px 36px; }
+.tetro-cover::before { background: none; }
+.tetro-cover .t1 { color: #38e8ff; }
+.tetro-lanes { left: 2%; bottom: 2%; width: 70%; height: 77%; }
+.tetro-matrix { right: 3%; top: 13%; width: 23%; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .tetro-matrix { animation: matrix-pulse 1.07s steps(4) infinite alternate; }
+  @keyframes matrix-pulse { to { filter: brightness(1.35); } }
+}
+
 .cv { position: absolute; }
 .spr { background-repeat: no-repeat; image-rendering: pixelated; }
 .s-frog {
@@ -373,6 +384,17 @@ img { display: block; image-rendering: pixelated; }
 .game-card .game-actions { align-self: stretch; justify-content: space-between; margin-top: auto; padding-top: 6px; }
 .game-play { --face: #00e436; --bevel: #008751; }
 .game-card:hover .game-play { box-shadow: inset -5px -5px 0 var(--bevel), 3px 3px 0 var(--ink); }
+
+/* Share row heights across cartridges, including when only one has a score. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 600px) {
+    .game-card, .cart-body { display: grid; grid-template-rows: subgrid; row-gap: 10px; }
+    .game-card { grid-row: span 8; }
+    .cart-body { grid-row: span 7; padding-top: 10px; }
+    .cart-body .score-badge { justify-self: start; }
+    .cart-body .game-actions { grid-row: 7; }
+  }
+}
 
 @media (max-width: 959px) {
   .cart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }

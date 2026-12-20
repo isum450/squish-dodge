@@ -81,3 +81,37 @@
   .controls-list dd { margin-bottom: 10px; }
   .game-guide { margin-top: max(80px, calc(100svh - 620px)); }
 }
+
+.tetro-page { padding: 8px 12px 32px; }
+.tetro-page .site-header { width: min(100%, 1120px); }
+.tetro-stage {
+  width: min(100%, 1120px);
+  height: clamp(540px, calc(100svh - 108px), 760px);
+  margin: 0 auto;
+  border: 2px solid #38e8ff;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #140b2e;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, .45);
+}
+.tetro-frame { display: block; width: 100%; height: 100%; border: 0; }
+.tetro-page .guide-jump { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.tetro-page .game-guide { margin-top: 56px; }
+.tetro-fs-btn {
+  border: 2px solid #38e8ff;
+  background: #1b1140;
+  color: #fffdf5;
+  box-shadow: 2px 2px #38e8ff;
+  padding: 6px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.tetro-fs-btn:hover, .tetro-fs-btn:focus-visible { background: #38e8ff; color: #111318; }
+@media (max-width: 600px) {
+  .tetro-page { padding: 4px 0 24px; }
+  .tetro-page .site-header a { padding-inline: 2px; }
+  .tetro-page .game-guide { padding-inline: 12px; }
+  .tetro-stage { width: 100%; height: clamp(560px, calc(100svh - 96px), 780px); }
+}
+.tetro-stage:fullscreen { width: 100vw; height: 100vh; border: 0; border-radius: 0; }
+.tetro-stage:fullscreen .tetro-fs-btn { position: absolute; bottom: 12px; right: 12px; }
