@@ -509,7 +509,7 @@ check('AdSense: every page head loads the account script once, ads.txt authorize
     assert.ok(head.includes(adsenseTag), name);
     assert.doesNotMatch(source, /class="adsbygoogle"|data-ad-slot/, name);
   }
-  assert.equal(adsTxtSource, 'google.com, pub-6193853909911496, DIRECT, f08c47fec0942fa0\n');
+  assert.equal(adsTxtSource.replace(/\r\n/g, '\n'), 'google.com, pub-6193853909911496, DIRECT, f08c47fec0942fa0\n');
 });
 const canonical = source => source.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
 const anchorLinks = source => [...source.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(match => match[1]);
@@ -565,7 +565,7 @@ check('v2.3 game list: pixel cartridge catalog with two playable cards, optional
   const second = games.split('<li class="game-card">')[2];
   assert.match(second, /class="cover-no">NO\.002</);
   assert.match(second, /<h2>TETRO BEAT<\/h2>[\s\S]+NO\. 002 · 리듬 아케이드/);
-  for (const text of ['href="/tetro-beat-card.png"', '3스테이지 · 무한 모드', '키보드 · 터치',
+  for (const text of ['href="/tetro-beat-card.png"', '6곡 · 3난이도', '키보드 · 터치',
     'class="pixel-button game-play" href="/tetro-beat"', 'href="/tetro-beat#guide"', '공략 보기']) {
     assert.ok(second.includes(text), text);
   }
@@ -633,6 +633,22 @@ check('v2.0 game route: preserved cabinet entry and useful static guide with a s
 });
 
 const hostedGame = await readSource('public/play/tetro-beat.html');
+const tetroTracks = [
+  '01-stage-select.mp3',
+  '02-cyber-boss.mp3',
+  '03-chiptune-stage1.mp3',
+  '04-venus-drive.mp3',
+  '05-chiptune-stage2.mp3',
+  '06-boss-fight.mp3'
+];
+const tetroAudio = await Promise.all(tetroTracks.map(file =>
+  readFile(new URL(`../public/play/audio/${file}`, import.meta.url))));
+check('TETRO BEAT v1.4: six nonempty MP3 files referenced by the hosted game', () => {
+  tetroTracks.forEach((file, i) => {
+    assert.ok(tetroAudio[i].length > 0, file);
+    assert.ok(hostedGame.includes(`./audio/${file}`), file);
+  });
+});
 check('TETRO BEAT: hosted game, public guide and structured metadata', () => {
   const source = pages['tetro-beat'];
   assert.match(source, /<iframe[^>]+src="\/play\/tetro-beat\.html"/);
@@ -641,9 +657,10 @@ check('TETRO BEAT: hosted game, public guide and structured metadata', () => {
   assert.equal((source.match(/<h1[\s>]/gi) ?? []).length, 1);
   const guide = source.match(/<article id="guide"[^>]*>([\s\S]*?)<\/article>/)[1];
   assert.ok((guide.replace(/<[^>]+>/g, '').match(/[가-힣]/g) ?? []).length >= 1000);
-  for (const word of ['TETRO BEAT란?', '조작 방법', 'DOUBLE!', 'PERFECT ±55ms', 'GREAT ±115ms',
-    'GOOD ±180ms', '10×16', 'LINE CLEAR FEVER ×2', '500×n²', 'MATRIX RESET', 'PIXEL POP 112 BPM',
-    'CYBER TETRO 128 BPM', 'ENDLESS ACCEL 116→184 BPM', 'localStorage', 'Changelog']) assert.ok(guide.includes(word), word);
+  for (const word of ['TETRO BEAT란?', '조작 방법', 'DOUBLE!', 'PLAYER’S HANDBOOK · v1.4', 'HOLD', 'RUSH', 'HOLD CLEAR!', 'HOLD BREAK!', 'RUSH CLEAR!', 'IN-OUT DOUBLE!', 'PERFECT ±55ms', 'GREAT ±115ms',
+    'GOOD ±180ms', '10×16', 'LINE CLEAR FEVER ×2', '500×n²', 'TOP OUT', 'STACK', 'DANGER!', '가비지', 'v1.1', 'STAGE SELECT 90 BPM', 'CYBER BOSS 120 BPM', 'CHIPTUNE RUN 140 BPM',
+    'VENUS DRIVE 150 BPM', 'NEON STAGE 2 154 BPM', 'BOSS FIGHT 174 BPM',
+    'Juhani Junkala', 'SketchyLogic', 'CC0 1.0', 'OpenGameArt.org', 'Web Audio', '미리듣기', 'EASY', 'HARD', 'ENDLESS', '곡×난이도', 'v1.2', 'localStorage', 'Changelog']) assert.ok(guide.includes(word), word);
   const game = structuredData(source);
   assert.equal(game['@type'], 'VideoGame');
   assert.equal(game.name, 'TETRO BEAT');
@@ -769,7 +786,7 @@ check('v2.1 build and SEO: eleven Vite inputs and ten sitemap canonicals', () =>
   assert.equal((sitemapSource.match(/<url>/g) ?? []).length, 10);
   assert.deepEqual(sitemapEntries.map(match => match[1]).sort(), Object.keys(routes).map(name => canonical(pages[name])).sort());
   for (const [, url, lastmod] of sitemapEntries) {
-    assert.equal(lastmod, [origin + '/games', origin + '/tetro-beat'].includes(url) ? '2026-12-20' : url === origin + '/squish-dodge' ? '2026-12-18' : '2026-12-12', url);
+    assert.equal(lastmod, url === origin + '/tetro-beat' ? '2026-12-21' : url === origin + '/games' ? '2026-12-20' : url === origin + '/squish-dodge' ? '2026-12-18' : '2026-12-12', url);
   }
   assert.match(sitemapSource.trim(), /<\/urlset>$/);
 });
