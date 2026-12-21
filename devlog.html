@@ -19,6 +19,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" />
     <link rel="stylesheet" href="/src/static-page.css" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6193853909911496" crossorigin="anonymous"></script>
   </head>
   <body class="static-page">
     <header class="site-header">
@@ -38,37 +39,37 @@
     <main class="static-content">
       <a class="back-link" href="/">← 포털로 돌아가기</a>
       <header class="guide-heading">
-        <p class="kicker">POCKET ARCADE · ENGINEERING LOG</p>
-        <h1>SQUISH DODGE 개발 노트</h1>
-        <p>런타임 의존성 0개의 순수 웹 기술로 1판의 손맛과 공정성을 설계한 기술 기록입니다.</p>
+        <p class="kicker">ocdol · ENGINEERING LOG</p>
+        <h1>ocdol 개발 노트</h1>
+        <p>런타임 의존성 없이 순수 웹 기술로 한 판의 손맛과 공정성을 설계한 기록입니다. NO. 001 SQUISH DODGE와 NO. 002 TETRO BEAT의 제작 과정을 함께 정리합니다.</p>
       </header>
 
       <section class="content-card">
-        <h2>1. 점프를 빼고 '변형 트레이드오프'를 넣은 이유</h2>
+        <h2>1. SQUISH DODGE · 점프를 빼고 '변형 트레이드오프'를 넣은 이유</h2>
         <p>회피 아케이드 게임에서 점프는 직관적이지만, 공중 체공 시간 때문에 낙하물과 측면 투사체를 동시에 다루면 억울한 피격이 잦아집니다. SQUISH DODGE는 플레이어의 발바닥을 바닥선(<code>GROUND_Y = 356</code>)에 고정하고, 대신 <strong>기본(32×32) · 홀쭉(14×60) · 납작(60×14)</strong> 세 가지 비율을 70ms 보간으로 오가는 방식을 택했습니다.</p>
         <p>핵심은 어느 한 형태가 만능이 되지 않도록 설계하는 것입니다. 좁은 틈 게이트는 통로 폭을 26~30px로 두어 ↑ 홀쭉(폭 14px)만 안전하게 통과할 수 있고, 저공 톱날은 바닥에서 20px 높이를 지나 ↓ 납작(키 14px)만 통과합니다. 여기에 35초 이후 바닥+38px 높이의 고공 철구를 추가해, ↑ 홀쭉만 계속 누르고 있는 꼼수를 자연스럽게 차단했습니다.</p>
         <p>충돌 판정은 시각 스프라이트보다 사방 2px 안쪽 히트박스를 적용해 "분명 피한 것 같은데 맞았다"는 억울함을 줄였고, 120Hz 고정 타임스텝 시뮬레이션으로 빠른 투사체가 얇은 형태를 뚫고 지나가는 터널링 현상을 막았습니다.</p>
       </section>
 
       <section class="content-card">
-        <h2>2. 억까 없는 100% 회피 가능 스포너 설계</h2>
+        <h2>2. SQUISH DODGE · 억까 없는 100% 회피 가능 스포너 설계</h2>
         <p>무한 아케이드에서 플레이어가 실력 부족이 아닌 운 때문에 죽으면 금방 흥미를 잃습니다. 특히 SQUISH DODGE처럼 ↑ 홀쭉과 ↓ 납작이 정반대 리스크를 갖는 게임에서는, 좁은 틈 게이트와 저공 톱날이 같은 순간에 바닥에 도달하면 어떤 조작으로도 살아남을 수 없습니다.</p>
         <p>이를 해결하기 위해 스포너는 장애물을 생성하기 전 도달 시간 구간을 <strong>예약(Reservation)</strong>으로 등록합니다. 게이트와 저공 톱날의 위험 구간 사이에는 항상 <strong>최소 0.9초 이상의 간격</strong>을 보장하고, 게이트가 내려오는 동안에는 통로 좌우 여유 폭 안쪽으로 일반·대형 낙하물이 스폰되지 않도록 차단합니다. 또한 500개 시드 × 180초(총 90,000초 분량)의 자동 시뮬레이션 검증을 매 빌드 전 실행해 교차 패턴 충돌 0건을 확인합니다.</p>
       </section>
 
       <section class="content-card">
-        <h2>3. 외부 음원 파일 0개, Web Audio API 칩튠 BGM</h2>
+        <h2>3. SQUISH DODGE · 외부 음원 파일 0개, Web Audio API 칩튠 BGM</h2>
         <p>가벼운 정적 웹 게임의 로딩 속도를 지키기 위해 MP3나 OGG 파일 대신 <strong>Web Audio API</strong>로 모든 효과음과 배경음악을 실시간 합성했습니다. BGM은 C장조 <code>C–G–Am–F / C–G–F–G</code> 8마디(64스텝) 구조로, 로우패스 필터를 거친 사각파 리드·삼각파 베이스·하이패스 노이즈 하이햇과 사인파 킥 3채널을 조합합니다.</p>
         <p>타이밍이 화면 프레임 드롭에 흔들리지 않도록 <code>requestAnimationFrame</code>과 분리된 25ms 스케줄러가 <code>AudioContext.currentTime</code> 기준으로 100ms 앞의 노트를 미리 예약합니다. 생존 시간이 15초·35초·60초를 지날 때마다 템포가 128 → 136 → 144 → 152 BPM으로 올라가며 아르페지오와 하이햇 레이어가 더해집니다. 탭을 이탈하거나 일시정지할 때는 약 30ms 페이드로 깔끔하게 정지하고, 복귀 시 지나간 박자가 한꺼번에 쏟아지지 않도록 과거 스텝을 건너뜁니다.</p>
       </section>
 
       <section class="content-card">
-        <h2>4. 픽셀 퍼펙트 렌더링과 폴백 안정성</h2>
+        <h2>4. SQUISH DODGE · 픽셀 퍼펙트 렌더링과 폴백 안정성</h2>
         <p>논리 해상도는 레트로 휴대용 기기 비율인 <code>320×400</code>으로 고정하고, 캔버스에는 <code>imageSmoothingEnabled = false</code>와 CSS <code>image-rendering: pixelated</code>를 적용했습니다. CC0 라이선스 스프라이트(Pixel Adventure 1)에서 실제 사용하는 PNG 15개만 선별 추출해 총 에셋 용량을 약 24KB로 줄였습니다. 네트워크 오류로 이미지가 로드되지 않더라도 코드 기반 도트 그래픽으로 자동 폴백해 게임이 멈추지 않습니다.</p>
       </section>
 
       <section class="content-card">
-        <h2>5. 버전별 주요 개선 이력</h2>
+        <h2>5. SQUISH DODGE · 버전별 주요 개선 이력</h2>
         <ul class="changelog">
           <li><strong>v1.5</strong> · ocdol.com 도메인 전환, 클린 URL과 404 응답 구성, 문의 페이지 추가, 상단 메뉴 통합.</li>
           <li><strong>v1.4.1</strong> · 상단 내비게이션, FAQ·개발 노트·404 정적 페이지 추가, SEO 메타·구조화 데이터 및 개인정보처리방침 보강.</li>
@@ -78,6 +79,24 @@
           <li><strong>v1.1</strong> · Pixel Adventure 1 CC0 스프라이트와 Galmuri 픽셀 폰트 적용.</li>
           <li><strong>v1.0</strong> · 이동·변형·5종 장애물·공정성 스포너·CLOSE CALL 보너스를 갖춘 MVP 완성.</li>
         </ul>
+      </section>
+
+      <section class="content-card">
+        <h2>6. TETRO BEAT · 모양 고르기와 타격을 두 손에 나눈 이유</h2>
+        <p>TETRO BEAT는 리듬 게임의 타격에 퍼즐 게임의 모양 맞추기를 더했습니다. 블록은 1→2→3→4 레인 순서로 떨어지고, 네 레인의 판정선은 언제나 같은 모양으로 함께 바뀝니다. 그래서 플레이어는 "어느 레인을 칠까"가 아니라 "다음 블록이 어떤 모양인가"를 읽는 데 집중하게 됩니다. 왼손은 방향키로 I·T·L·O 중 하나를 고르고, 오른손은 Space 하나로 정박을 칩니다. 두 동작을 손으로 나누면 "바꾸고, 치고"라는 2박자 리듬이 자연스럽게 생깁니다.</p>
+        <p>모양 선택은 키 하나에 모양 하나를 대응한 <strong>4방향 즉시 전환</strong>이 기본이고, 좌우 키로 돌려 고르는 <strong>순환 모드</strong>를 Tab이나 C로 켤 수 있습니다. 순환 모드에서는 8분음표 간격으로 모양이 바뀔 때 두 번 눌러야 하는 상황이 생길 수 있어서, 채보를 만들 때 짧은 간격에서는 한 칸 옆 모양으로 바뀌는 패턴을 우선 배치해 한 번의 입력으로 대응할 수 있게 했습니다.</p>
+      </section>
+
+      <section class="content-card">
+        <h2>7. TETRO BEAT · 화면이 아니라 오디오 시계로 판정하기</h2>
+        <p>리듬 게임은 화면 프레임이 잠깐 끊겨도 박자가 흔들리면 안 됩니다. 칩튠 곡(킥·스네어·하이햇·삼각파 베이스·펄스파 리드·피버 아르페지오)은 외부 음원 없이 Web Audio API로 실시간 합성하고, 곡의 음과 블록이 판정선에 닿는 시각(<code>hitTime</code>)을 같은 <code>AudioContext.currentTime</code> 기준의 lookahead 스케줄러로 함께 예약합니다. 기기 출력 지연(<code>outputLatency</code>와 <code>baseLatency</code>)과 입력 이벤트 시각도 보정해, 귀로 들은 박자와 판정이 어긋나지 않게 했습니다.</p>
+        <p>판정 창은 PERFECT ±55ms, GREAT ±115ms, GOOD ±180ms입니다. 재시작(R)이나 메뉴 복귀(Esc) 때 이전 판에서 예약해 둔 음이 새 판에 섞이지 않도록, 판마다 독립된 오디오 버스를 만들고 나갈 때 짧게 페이드아웃합니다. 시작 전에는 4박자 비프와 함께 <code>3 → 2 → 1 → GO!</code>를 보여 주어 첫 박자를 몸으로 잡고 들어가게 했습니다.</p>
+      </section>
+
+      <section class="content-card">
+        <h2>8. TETRO BEAT · 리듬 게임 옆에 10×16 매트릭스를 붙인 이유</h2>
+        <p>정확도만 쌓는 리듬 게임은 중간에 목표가 흐려지기 쉽습니다. 그래서 PERFECT나 GREAT로 친 블록이 화면 옆 10×16 매트릭스로 날아가 쌓이도록 했습니다. 배치는 게임이 자동으로 하며, 줄을 완성하는 자리를 우선하고 구멍·높이·굴곡이 작아지는 위치를 고릅니다. 가로줄을 채우면 <strong>LINE CLEAR FEVER ×2</strong>가 터지고, 동시에 지운 줄 수가 n이면 500×n²점 보너스를 받습니다. 반대로 오답과 미스는 가비지 블록을 남겨, 정확하게 칠수록 보드가 깨끗해지는 두 번째 목표가 생깁니다.</p>
+        <p>스테이지는 PIXEL POP(112 BPM), CYBER TETRO(128 BPM), ENDLESS ACCEL(116→184 BPM) 세 가지입니다. 앞의 두 곡은 28마디 동안 정박 순차 낙하 → 잦은 모양 전환 → 역순 주행과 DOUBLE! → 8분 연타가 섞인 클라이맥스로 밀도를 올리고, ENDLESS ACCEL은 8마디마다 6 BPM씩 빨라지며 그루브 게이지가 남아 있는 동안 계속됩니다. v1.0에서 정식판을 출시하고 ocdol.com 카탈로그에 NO. 002로 등록했습니다.</p>
       </section>
     </main>
     <footer class="site-footer">
@@ -91,7 +110,7 @@
         <a href="/privacy">개인정보처리방침</a>
         <a href="/terms">이용약관</a>
       </nav>
-      <p>POCKET ARCADE · NO. 001 SQUISH DODGE</p>
+      <p>ocdol · ocdol.com</p>
     </footer>
   </body>
 </html>

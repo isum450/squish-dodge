@@ -140,7 +140,7 @@ img { display: block; image-rendering: pixelated; }
 .reading-section { padding-block: clamp(40px, 5.6vw, 76px); }
 .reading-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 20px;
 }
 

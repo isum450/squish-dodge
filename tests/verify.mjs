@@ -500,6 +500,17 @@ const pages = Object.fromEntries(await Promise.all(
 const [viteSource, robotsSource, sitemapSource, wranglerSource, redirectsSource, mainSource, styleSource] = await Promise.all(
   ['vite.config.ts', 'public/robots.txt', 'public/sitemap.xml', 'wrangler.jsonc', 'public/_redirects', 'src/main.ts', 'src/style.css'].map(readSource),
 );
+const adsTxtSource = await readSource('public/ads.txt');
+const adsenseTag = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6193853909911496" crossorigin="anonymous"></script>';
+check('AdSense: every page head loads the account script once, ads.txt authorizes the publisher, no manual ad slots', () => {
+  for (const [name, source] of Object.entries(pages)) {
+    const head = source.match(/<head>([\s\S]+?)<\/head>/)[1];
+    assert.equal(source.split('adsbygoogle.js').length - 1, 1, name);
+    assert.ok(head.includes(adsenseTag), name);
+    assert.doesNotMatch(source, /class="adsbygoogle"|data-ad-slot/, name);
+  }
+  assert.equal(adsTxtSource, 'google.com, pub-6193853909911496, DIRECT, f08c47fec0942fa0\n');
+});
 const canonical = source => source.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
 const anchorLinks = source => [...source.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(match => match[1]);
 const portalNav = ['/', '/games', '/devlog', '/faq', '/about', '/contact'];
@@ -520,7 +531,7 @@ check('v2.1 badge: keeps the B4 pixel grid and removes the yellow exterior', () 
     .replace('  <rect width="24" height="24" fill="#ffc800"/>\n', ''));
 });
 
-check('v2.1 home: static center badge, launch to /games and three reading links', () => {
+check('v2.1 home: static center badge, launch to /games and four reading links', () => {
   const home = pages.index;
   const hero = home.match(/<section class="hero"[^>]*>([\s\S]+?)<\/section>/)[1];
   assert.match(home, /<title>ocdol[^<]*<\/title>/);
@@ -532,9 +543,9 @@ check('v2.1 home: static center badge, launch to /games and three reading links'
   assert.match(portalStyle, /\.hero-layout\s*\{[^}]*justify-items: center;/);
   assert.match(portalStyle, /\.hero-start\s*\{[^}]*min-height: 68px;/);
   const cards = [...home.matchAll(/<a class="reading-card" href="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(cards, ['/squish-dodge#guide', '/devlog', '/faq']);
+  assert.deepEqual(cards, ['/squish-dodge#guide', '/tetro-beat#guide', '/devlog', '/faq']);
   for (const credit of ['CC0 1.0', 'MIT', 'SIL OFL 1.1']) assert.ok(home.includes(credit));
-  assert.doesNotMatch(home, /id="games"|class="game-card"|squish_dodge_best_score|<img[^>]+src="\/og-card\.png"|<script(?! type="application\/ld\+json">)/i);
+  assert.doesNotMatch(home, /id="games"|class="game-card"|squish_dodge_best_score|<img[^>]+src="\/og-card\.png"|<script(?! type="application\/ld\+json">| async src="https:\/\/pagead2\.googlesyndication\.com\/)/i);
   assert.doesNotMatch(home, forbiddenPortalContent);
   assert.doesNotMatch(home, /\/src\/(?:style|static-page)\.css/);
   const website = structuredData(home);
@@ -672,7 +683,7 @@ check('v2.1 navigation: eleven pages use root-absolute clean routes and valid fr
     ]) assert.ok(head.includes(link), name + ': ' + link);
     if (pageNames.includes(name) || name === '404') {
       assert.match(source, /<a class="back-link" href="\/">← 포털로 돌아가기<\/a>/, name);
-      assert.doesNotMatch(source, /<script\b/i, name);
+      assert.doesNotMatch(source.replace(adsenseTag, ''), /<script\b/i, name);
     }
     if (name === '404') {
       assert.ok(source.includes('name="robots" content="noindex"'));
@@ -690,7 +701,7 @@ check('v2.1 navigation: eleven pages use root-absolute clean routes and valid fr
   }
 });
 check('v1.5 trust and content pages: public contacts, privacy disclosures and original guides', () => {
-  assert.match(pages.contact, /운영: ocdol \(POCKET ARCADE\)/);
+  assert.match(pages.contact, /운영: ocdol<\/p>/);
   assert.match(pages.contact, /rel="preconnect" href="https:\/\/cdn\.jsdelivr\.net"/);
   assert.ok(pages.contact.includes('galmuri@2.40.3'));
   assert.ok(pages.contact.includes('name="twitter:card"'));
@@ -708,9 +719,9 @@ check('v1.5 trust and content pages: public contacts, privacy disclosures and or
   );
   for (const name of ['about', 'terms']) assert.match(pages[name], /<main[^>]*>[\s\S]+href="\/contact">문의 페이지<\/a>/, name);
   for (const word of [
-    '2026-12-10', '게임 플레이 중에는 이름, 이메일 등 개인정보를 서버로 전송하거나 별도의 이용자 데이터베이스에 수집하지 않습니다.',
+    '2026-12-20', '게임 플레이 중에는 이름, 이메일 등 개인정보를 서버로 전송하거나 별도의 이용자 데이터베이스에 수집하지 않습니다.',
     '이메일 주소', '문의 본문', '문의 확인 및 회신', '문의 처리 완료 후 1년', '관계 법령', '지체 없이 파기',
-    '열람·정정·삭제', 'Cloudflare Email Routing', '수신 메일 서비스', '국외', '운영자 (ocdol / POCKET ARCADE)',
+    '열람·정정·삭제', 'Cloudflare Email Routing', '수신 메일 서비스', '국외', '운영자 (ocdol)',
     'localStorage', '최고 점수', '최장 생존 시간', '음소거', '효과음', 'BGM', '볼륨', '화면 흔들림', '터치 패드', 'RESET RECORD', '사이트 데이터', 'CDN',
     'AdSense', '쿠키', '맞춤형 광고', 'https://adssettings.google.com', 'https://policies.google.com/technologies/partner-sites', 'https://www.aboutads.info/choices/', 'EEA', '영국', '스위스', 'CMP',
   ]) assert.ok(pages.privacy.includes(word), word);

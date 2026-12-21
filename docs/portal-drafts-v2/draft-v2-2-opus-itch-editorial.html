@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POCKET ARCADE — 설치 없이 바로 하는 작은 아케이드 게임</title>
+<meta name="description" content="POCKET ARCADE(ocdol.com)는 설치 없이 브라우저에서 바로 실행되는 무료 소형 아케이드 게임 디렉터리입니다. 게임마다 조작법·공략·개발 노트를 함께 제공합니다. 대표작 NO. 001 SQUISH DODGE.">
+<link rel="canonical" href="https://ocdol.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="POCKET ARCADE">
+<meta property="og:title" content="POCKET ARCADE — 설치 없이 바로 하는 작은 아케이드 게임">
+<meta property="og:description" content="브라우저 실행 무료 웹 게임 디렉터리 + 공략·개발 노트 피드.">
+<meta property="og:url" content="https://ocdol.com/">
+<meta property="og:image" content="https://ocdol.com/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#111113">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAACXElEQVR42u1aPUsDQRB90YgiJmJECJEUKbTQJtiL2Nql8AdYKfgTBAvBnyBo5Q9IkS7YidiLFlpoYREMAdGAiigRsZjknNzex645P86d12TZndnk3tuZ2exeYjQzjTijDzFHkj4Wamux++lH+d1/pAB/pr8Pvl5ir4A8wJ+KAU9kUsOunvvH51AbFfpeqqWtChBDx7M5V//8ed3hiWxKW3eh31TZHNf04pYSA0Cj/u7q2XjLA9hO1Vyc6YCve30vWxWgVbiMhpv7ZM1pFydaALK5Pk/dqF/VkMBH1Rl4pNmdhcpjWQCntwMO94R2uwkAG7d5l29x4h3AwVm/01bBR6ndNbPEQNdKLaL1yfdbnjHdAgAaVdAZRegob5eRBbDcbIgCPuhao03Zjf6MAnxFDq5ee9pcX+YAvOxfeI4OrcwAKEzXjSwze4XgamBBJaaKyLlfmkx72ldRd/hTQYySr75lRWKgawfvxz2hPTr55DOe/oKlZCET7ByORDLP+uKTKGCI6s0DgPVFRDhbcLyJAp75J5BRfV9N7i1TgKoBnSME12NTffwUew3bBVkZA+2qvFcAUGV7UlOOg+NEk3vrsxDx1IbG2ajBbPKPDMEnRTpn0XOzU5pznpxfOXPyLJeRLOTBfeffcNozZxOL+txzrUgHDk0drMxCas4u9ZyFIOdCBjVYXak8Kmg1m2Yhv5ogWcj/BtfvlpdyeQX3mnOWtuSeOCp0slP4La9aVbivZKGvcm+0j4/E124F1Mqgz18vvqJADzk7Ql955Uwe4FtiII7v78ZegYS8vf7L+AA9BCAeWJXDLQAAAABJRU5ErkJggg==">
+<!--
+  POCKET ARCADE 포털 메인(/) — v2 시안 #2 · "itch editorial"
+  · 단일 자립형 HTML (인라인 CSS / 인라인 Lucide SVG 스프라이트 / base64 CC0 스프라이트 / 최소 인라인 JS)
+  · 레퍼런스: itch.io 웹 게임 허브(카드 정보 위계·좌측 필터·정렬 탭), Shadcn UI(카드·배지·탭 토큰),
+    Radix Colors Slate Dark 12단계(표면/보더/텍스트 역할), Lucide Icons(ISC, stroke 1.75 재조정)
+  · 에셋: Pixel Adventure 1 by Pixel Frog (CC0) — public/og-card.png, public/assets/pixel-adventure/*.png 인라인
+  · 폰트: Noto Sans KR, IBM Plex Mono (Google Fonts, SIL OFL 1.1), Galmuri11 (SIL OFL 1.1, jsDelivr) + 시스템 폴백
+  · NO. 002 PULSE STACK, NO. 003 NEON RICOCHET 는 시안용 예시 타이틀입니다(카드는 출시 상태 기준으로 완성형 구성).
+  · .ad-slot 점선 박스는 애드센스 배치 가이드이며 실제 광고 코드는 포함하지 않습니다.
+    JS가 각 슬롯과 가장 가까운 플레이 CTA·조작부([data-cta]) 사이 거리와 가로 오버플로를 실측해 표시합니다.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {"@type": "WebSite", "name": "POCKET ARCADE", "url": "https://ocdol.com/", "inLanguage": "ko"},
+    {"@type": "ItemList", "name": "POCKET ARCADE 게임 디렉터리", "itemListElement": [
+      {"@type": "ListItem", "position": 1, "item": {"@type": "VideoGame", "name": "SQUISH DODGE", "url": "https://ocdol.com/", "gamePlatform": "Web browser", "genre": "Arcade", "playMode": "SinglePlayer"}},
+      {"@type": "ListItem", "position": 2, "item": {"@type": "VideoGame", "name": "PULSE STACK", "gamePlatform": "Web browser", "genre": "Rhythm"}},
+      {"@type": "ListItem", "position": 3, "item": {"@type": "VideoGame", "name": "NEON RICOCHET", "gamePlatform": "Web browser", "genre": "Puzzle"}}
+    ]}
+  ]
+}
+</script>
+<style>
+  /* ───────── Tokens: Radix Slate Dark 12-step × Shadcn semantic names ───────── */
+  :root {
+    --img-idle: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWAAAAAgCAYAAAAsTqKUAAAAAXNSR0IArs4c6QAABQFJREFUeJztnTFr40gUx//O5sgWR2AxAZNggovdYrcx12/hzrhLsR9g07jYb5CAi0D2G1zh5u4DpHAn3Km4PmSLXHEpzBISFpbdQLjiloTVFfYokj2SPJKtN5L+fzCJZ0b6PZ7em5FGIxmgKIqiKIqiKIqiKIqiKIqiKIqiKIqiKIoqg2rSBlBUUIf9I7hjx1PfO92eH6PB8qDi2gTr/hh+JN9yftW0KW0AFZZ0Akjz3bHj/fVm1//+dux4nW6v5o4d7+Dkm3ab0SC6japLBJNvBV86/vLmLzimag6wjd/ab4cT4PIWyQlQj2yj6orEP3vR8L9ffP0Fp5vXidvFifxi8aXjL0/+whmw9AhYdT4AfLn96f9//NjE6axTHw3qsXYntSkCv9Pt1d7N9nX82MTp5jWOH5to7zygsbsRsrGxuxGyFYBfFmyrjiH59vPVvpXKHv/aKYgqOcA2vnQCSPPdseOdvWiEzrxON6+BO+D4a9Nv1975ifGnZ2jvhPmqbPzp2dO2BiJfli8df3nzFzrgqjnANr50AkjzgakP23iYMh+bM94DgIdQu2kZtGXq7xkaeHf3hfyC8KXjL2++dgqiSg6wjQ9UOwHn5fvvLvUuMon8/PnS8ZcnXzsFUSUH2MgPqooJCMD32VZ/Eiqf/LOL//78O1T2/P1rtF7dxta5Q8eDwbJL8mX5SmWP/8RlaGV3gK186QSQ4ne6vdrb2RTQVn+C3t52qN7BLZ6/fx0qa726RW9vO7ZulAQm3wq+UlXiP7IDrooDbONLJ4A0X9ngjh1vng1gas/ev3Ol24l1JiJfji8df3nztTfhquQA2/jKhqomYJJ+d381av+hM28P+bbzpeMvT772DLhKDrCRH6cqJGCUnJt7fOiYb6M7juQXjw+UL/6NH0UumwOKxJdOAGm+bj/OzX1su1UmP/myfOn4WwffqAMuowOKxJdOgDz5nW6vNho4nm4aKMmmeft+DFvodHu1yfCC/ILwl2UVPf6NOuAyOsBWvnQCSPOVDe7Q8ZzZjVATX6rjothGYPLF+dLxlxc/sgOuigNs5SsbqpqA8zYAACLexaHTj2HL3z4tm3xZvnT85cGPPQOuggNs5gdtAFC5BASmTybqXoL025uXkducX17h4OQbRoM6XMMXwZBvFx94iqU08bcKrZO/1BSEhAMCr26rtYbt1B3A5PNFqrknab6SdAJI8tOwVf355RWA6VJCd5jOBvLt5CfZEIw/2/kbusJ5A9Rn3oCoDwC//VZ/Evke3Tgd9o9w2D9Ca7/tZeG39tue2ldR+Krzz5IASmn8L81X7OBDMM7Nfeo3zaWxgXx7+SbxZzs/sgOWdoCyQaoDsIEfVJYEALL/HIwU37m59+fRo85G1inyyV8nP3EKIjiXmacDngaAbd+OtDaoywAYPIoszVeS8r80PzT3DPVIuPmKkuBctOlNWPLJXzc/dhVElAHnl1eJcyDLGpAkXQdgws8qSX7wGGTx/+TzRaabkJJ8YPFnnkz4WW+Akk/+OvmJqyB0BowGdYzwPXK7g5PFfZgqbgAw4a9jBFw3PzhfrB6LDtab+t904JPmJ8mEvw6RT/6q+MaPIk/PCOvajjV42a7aZZFuADDlr3oEzJOvUxr/qw51FT8LXkT+KkU++avkx66C0MGXWde6bDtTkU8++eSXib/UGXDwcjxup8u2MxX55JNPfhn5/wOlAZOxzHJ5ewAAAABJRU5ErkJggg==");
+    --img-run: url("data:image/png;base64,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");
+    --img-jump: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAArNJREFUWIXtVj+LGkEU/61n8IrgcYggishCchx3zZL+iq2ybBMkuQ9w1xg4yAc4iYWgHyAQyDbJB7CQNIOpLK4PXpEUSUCCKMJxESRFRHFSuLM3szszqyZd8gOReX/m/d6b92YW+I9/HUZYcF65RLdDKFvbjhvY8HIeOhte99ZrRnyTYUG3Q+jVcT5Yn3QItR3X6HYILddvpVm0a2obppM6QlIBs2TR1n4uWPdu7qGRHKj81wIjsFYFbMc1Tv0yVhdFNJIDVBdFWNk5cvlEYDceLZHLJzAeLQV/JuNtWRVl5KRH0NrPCZk3kgNgAlRvioGdlV2ic70DKysSYLLO9c6drwYRAiwLC/NV0EXRDzgHMBfsVjJIZey/hRxOJ+PNCPAIMpjEWW4HJQHGOlXpC/L+lzx+vfssyHbPjmAejLS6rkcoJE0vbcITvwlTlT7cQlrQE4ywe3YkyMyDEdxCWqtrKxKVVoDNdDg4gBWhws+QNB2rUyG2B8J43b2/kf2FHSb0BwTIcIoLe6P4IMNp5Bi3JiDbiAynWjtdcC0B23GNdo1QWSPGkQoTnHkmbMc1+l4vok9IfAQSM88EGU6lmcYF5oOr7GKPwHZcw59hQPEayjDzzMBfZxchIHuxPrx4Zjx//0145x8dP1Ru+vHTVwDAmycPjMevovvx0LJjMEuW8M7rgvMk2rUM+t97m1XgvHIprHUfIuvALFl0o++BcPDVW6DvdB1SlT66HqGqSkinQMaUDKdo1zJbE1FBO4Z88Jlngh0FazIVmL5cvw2mQQXlEfhVMEzPCl5G/ihePv2h3LRcF9e6RpRWgG9E3RzbjmvwvzuiK6xzeSkrEJ4GHu1aRkuMBWa3oA0XwBZToN5c3ozCrYn4W3BtmCWLHjb36GFzj5oli+qqsynWqgCf2V/LysdvpsE0ltXjVXIAAAAASUVORK5CYII=");
+    --img-fall: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAArFJREFUWIXtV01rGkEYftZYzKEIQQRRRAZSD8ll6T2HPVX2IhLyA9KLQv5BJR4E+wMKBffSnoOFpZdhb3voPZhDemgKi4giBCNIDxXF7WGdzX7MrGsKvTTPZZn3Y55n3nn3dQWe8Yz/HVLQ8Lb+DqZBbbZWKqob47V7ERXj9X3S3odyk0GDaVD723HeXZ8Y1FYqqmQa1K61p9xT6C1xDPNxE8GpACnJdu8g56779y/QSQ5F+bHABMSqgFJRpbNNGZurIjrJIZqrIuTsErl8wo2bjNfI5ROYjNe+fGbzxrIq8sRxr6B3kPOdvJMcAjOgeV904+TsGsbNHuSsXwCzGTd7j7kRCAlgp5CxdEhXxQ3hEsDSF+fYwLWxZw85nM0muwnwwj3BbFvk0yAUwFSn6pbPbv3I4/fn7z7b/vkRSHkc6TM1aoPT9NwmPNk0YapuQS2kfX6KMfbPj3w2Uh5DLaQjfbrgoNwKsHc6SA7AEVT4FbCmt/pE2NoDQXw0X+4Uf6EEBf2FADqa40LZiR90NA9dY2wBeisD4LEXeBvR0Txk88ZFkQsFmAa1vQ2otwgopyHjENDRHAuNIFW3QDTZtgZ935sQ6wqcH5hoIh4xAJdchJ2bMC4WGgEQniOxBHSrh1JDg003ybwyvz5+Jdz0+vYOtfbU7SEmKFh+oYCrRRndKqSGBhuAb4jU2tNIcibu+vbOJQbAJRcKYOhWDyUAaHz9afOmYhyIiBkSUc5/gcgKvPnwBQBASrLPzsqrtzKxriQKwgowcsC5ioVGQEfz0ODRWxlcnj7g8vTBFcaeqboFUpK5H7JbBQTBRAShVFRJqaiSNehLTAxDnJ7ZaQ5Yg75ENNnWPWsFqi/Gee/jNyv3fwHA/4KNA1KSA2M8A6WiSqL9QhV4KjEDG2K6Z321EMf/AROLKrI7T8TAAAAAAElFTkSuQmCC");
+    --img-rock: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKgAAAAqCAYAAAAnMxBnAAAAAXNSR0IArs4c6QAAA99JREFUeJztnMFq4kAYgP9d9im6sGoL2loo9QEUvBSVPkKPYVsPyiKFfYZCKcUebIvHfYSyLV4K+gC7CEYNuJqF7Wt0DzJpMmbGmenE1On/nRKTyXz++TOOk0kAEARBEARBEARBEI8PrA2pxP7zKkUIU/c30ykM9OSz7p6hH6YS+89/Zr+89XLpCI5PTwAAYCedWth/6ExhJ52CoTNdKuIvP3SmcHN+DfcPP7zPNpM54aCip/men3gHHf/95y3bfZsrwJO0+zZk97IL+5FjknoyXz5z60DP9+fJTVDCeDSA8WggsmusoKde3oInM0E3kzlvuViqRCpRLhwql0XPRUzyZCboRfsK7L4N7WYLAAC20gkliYnjcstOHBcAAKx6FbJ7WWhYNanjo6fZnswEDesUqyD6BbN7WaU60TMcUzw/arFB3gW9TnflZZUSNA5Rk1mHeLabLcgfFJTL5w8KXrdBBuZPPGv4oN1sgVWvSldEIKKvOYYf3jBHr9NVDupryoZhQjxZCZbZ3vVi1et0tf7z5/ZB/bL+Tm8corKeb+3Er3s8i6UKPM3cwOA6wHwwfyP50t8ky8v2E0W4BSXBtOpVmDguPM3cwHYyZkYHMbO9G1jfSCaYHWiROxKingDRnXidnusSz610YsHR7/n4sPzYKp5CA/VhFZHKJo4Ljw8/4b57F1pZw6pBsVRRHq5QJcoTr5t1iCfAPCbl0pG3Ph4NmJ6byVwgpiqtJ4BigoahcrXSLLutJktUJ163ZxjrEM/xaMD1FL3IeZ7aElQH5L5tlOg48avw1IEJnlrHQXUN8kYNeuolSk9mgvKaXXKbioaescI6Bqu8CuhpticzQXnNLqtfIdrn0dnBR0+zPZX6oKy7F/4v519+mgX/TescAOeBnnqJw1M6QXudLlzengHAS9PesGrcq4ielf3t6/fIg4qeZnhKJWi72YL77p03ZZ+Q2d7lDor79z0+PYHL2zMoFw613aVBT3M9pVtQIklfCayBWLrfcXN+7V1ZUYKeeonLUzpB7b7tSYrMTvHfArPqVcgfFEJ/FvzPr+gAPc3w5CYofcBiqRKQk30kgFf2NcFET3M9uQlKF5432xVqnT81LbhtsawO0NNcT+mf+LAKNpIJ5hCEv4+yygkO6KmXuDyZCSoz0YAnQG9jPUylOrEBPc32ZCYo68pgVSR6lbD2U310AT3N9hR69Y3/WekooOtSfVULes4xyVP41TcX7auFWSsyU9fIowT0O3oaVk3rq1rQ0yxP4T9JrL6C6Hgb+VJh7+jRCXrqJW5PfP2iIuipF1lPBEEQBEEQBEGQd8l/YGa/5sHY8/YAAAAASUVORK5CYII=");
+    --img-spike: url("data:image/png;base64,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");
+    --img-saw: url("data:image/png;base64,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");
+    --img-ball: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAYAAAByDd+UAAAAAXNSR0IArs4c6QAAAbpJREFUSInVlsFqwkAQhn+l7xGCEDAH8QkEbyo+Ri655C16rId4CIV9h16kCj0U7AuIh1gCEhb6HulBZrtZd6JZIdD/IiST/eYfZ2cX+C/yvXHVKexb/lQu0L4LbLvf4FSUiJK4tdNeW9hKrJEf89pzkWYo5eGutaxBZta0WJMbLsZM5IlbgMqWH3OINKsAYCXWtRjdKcVESYxwFGIY+JhPllfrskANpkBmKXVFSYxzISHSDFESs3EsUIc1gXQNAg/AohHK/tF6g4SjUCVxS+dCAgA+d+/WRmrcFvc603VxyesqA+qyNqU0pbsE6p1ac0hlBP7cUTldtRLr2lZRQJogpitXl/r32/1GQfs67FSUDy1OpTR1KkoF7QOXGs8ny4fdcA2TH3PMJ0uU8tBTJS3loSfS7CEgYHepz1q2S6ezxc0WNyGDwKsBbV16NWnUyx2qQcCPKAJxSXEbnx1tZuY20XP65ZpGl3XS+N64ipJYleRcSHYxemeWkjucWYfhKESUxBBphulscbcDgnEDgwUOAx8AFBSAAnMgiqfz0KbOT/zO7zStRVfEt4+v6vnl1emq6Azt/DLs8t0vkcwr1AkmIYcAAAAASUVORK5CYII=");
+    --img-block: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAWCAYAAADEtGw7AAAAAXNSR0IArs4c6QAAAIxJREFUOI1jYBgFUMCILqAob/CfHIPuP7yAYhYKR1He4P+6ejsGUW1NkgwVF5NiUHOoRzGcBV3RqwvPSHQrdsBEFVOGr8GEwpmYeMAw+MXND3g1w8QJGY43KNA1E+ITbTCyZkI+INlgQi5jYGBgeH31OnkGkwOGnsEYZcXjN0wMDAwfKDaYZsXmKIADAI3IOUt5/S24AAAAAElFTkSuQmCC");
+    --img-bg: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAAALNJREFUeJzt2bENg1AUxdAfhEjJ/psgsQSrUCYNjHGQsBe4lvW699m34xqQ//mT82Oi6w+gAFpAUwAtoCmAFtAUQAtoCqAFNAXQApoCaAFNAbSApgBaQFMALaApgBbQFEALaAqgBTQF0AKaAmgBzaz/88v6pfuvv4ACaAFNAbSApgBaQFMALaApgBbQFEALaAqgBTQF0AKaAmgBTQG0gKYAWkBTAC2gKYAW0BRAC2gKoAU0N4NICaitrv6zAAAAAElFTkSuQmCC");
+    --img-terrain: url("data:image/png;base64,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");
+
+    /* slateDark 1–12 */
+    --slate-1: #111113; --slate-2: #18191b; --slate-3: #212225; --slate-4: #272a2d;
+    --slate-5: #2e3135; --slate-6: #363a3f; --slate-7: #43484e; --slate-8: #5a6169;
+    --slate-9: #696e77; --slate-10: #777b84; --slate-11: #b0b4ba; --slate-12: #edeef0;
+
+    --background: var(--slate-1);
+    --background-subtle: var(--slate-2);
+    --card: var(--slate-2);
+    --card-raised: var(--slate-3);
+    --muted: var(--slate-3);
+    --accent-bg: var(--slate-4);
+    --active-bg: var(--slate-5);
+    --border: var(--slate-6);
+    --input: var(--slate-7);
+    --ring: var(--slate-8);
+    --foreground: var(--slate-12);
+    --muted-foreground: var(--slate-11);
+
+    /* brand + category hues (dark step 9 solid / step 11 text) */
+    --primary: #5ee38f;          /* og-card 그린 계열 */
+    --primary-hover: #7aeba3;
+    --primary-foreground: #06150c;
+    --green-11: #71d083;
+    --amber-11: #ffca16;
+    --orange-11: #ff9f6e;        /* drop 주황 #ff5a36 계열 텍스트 톤 */
+    --pink-11: #ff8dcc;          /* low flyer 마젠타 #ff3b9a 계열 */
+    --cyan-11: #4ccce6;          /* high flyer 시안 #38e8ff 계열 */
+    --violet-11: #baa7ff;
+
+    --f-sans: "Noto Sans KR", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --f-pixel: "Galmuri11", "Galmuri9", "IBM Plex Mono", "Courier New", monospace;
+
+    --radius: 10px;              /* shadcn --radius 0.625rem */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-xl: 14px;
+    --wrap: 1200px;
+    --gutter: clamp(16px, 3.2vw, 32px);
+    --header-h: 56px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    background: var(--background);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 16px;
+  }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--f-sans);
+    font-size: 15px;
+    line-height: 1.65;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, svg { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
+  .pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+  /* Lucide icon base — 공식 24×24 viewBox, round cap/join, stroke 1.75 */
+  .i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .i-sm { width: 14px; height: 14px; }
+  .i-lg { width: 18px; height: 18px; }
+
+  .mono { font-family: var(--f-mono); }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--f-mono); font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 3px rgba(94,227,143,.18); }
+
+  /* ───────── Buttons (shadcn: default / outline / ghost) ───────── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 40px; padding: 0 16px; border-radius: var(--radius-md);
+    font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap;
+    border: 1px solid transparent; cursor: pointer;
+    transition: background-color .15s, border-color .15s, color .15s, transform .15s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--primary); color: var(--primary-foreground); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-outline { background: var(--background-subtle); border-color: var(--input); color: var(--foreground); }
+  .btn-outline:hover { background: var(--accent-bg); border-color: var(--ring); }
+  .btn-ghost { background: transparent; color: var(--muted-foreground); padding-inline: 10px; }
+  .btn-ghost:hover { background: var(--accent-bg); color: var(--foreground); }
+  .btn-lg { min-height: 44px; padding-inline: 20px; font-size: 15px; }
+  .btn-sm { min-height: 34px; padding-inline: 12px; font-size: 13px; }
+
+  /* ───────── Badges (shadcn outline/secondary + Radix hue 11 text) ───────── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 24px; padding: 0 8px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--muted);
+    font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; color: var(--muted-foreground);
+  }
+  .badge .i { width: 13px; height: 13px; }
+  .badge-play { color: var(--green-11); background: rgba(94,227,143,.10); border-color: rgba(94,227,143,.32); }
+  .badge-amber { color: var(--amber-11); background: rgba(255,202,22,.08); border-color: rgba(255,202,22,.28); }
+  .badge-pink { color: var(--pink-11); background: rgba(255,141,204,.08); border-color: rgba(255,141,204,.28); }
+  .badge-cyan { color: var(--cyan-11); background: rgba(76,204,230,.08); border-color: rgba(76,204,230,.28); }
+  .badge-violet { color: var(--violet-11); background: rgba(186,167,255,.08); border-color: rgba(186,167,255,.28); }
+  .badge-orange { color: var(--orange-11); background: rgba(255,159,110,.08); border-color: rgba(255,159,110,.28); }
+  .badge-solid { background: rgba(17,17,19,.82); border-color: rgba(237,238,240,.18); color: var(--slate-12); backdrop-filter: blur(4px); }
+  .kbd {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 6px;
+    border: 1px solid var(--input); border-bottom-width: 2px; border-radius: 5px; background: var(--slate-3);
+    font-family: var(--f-mono); font-size: 12px; font-weight: 500; color: var(--foreground); line-height: 1;
+  }
+
+  /* ───────── Header (단일 정적 헤더) ───────── */
+  .site-header { position: relative; z-index: 20; border-bottom: 1px solid var(--border); background: var(--background); }
+  .site-header .wrap { display: flex; align-items: center; gap: 24px; height: var(--header-h); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; flex: none; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--input);
+    background: var(--slate-3) url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAACXElEQVR42u1aPUsDQRB90YgiJmJECJEUKbTQJtiL2Nql8AdYKfgTBAvBnyBo5Q9IkS7YidiLFlpoYREMAdGAiigRsZjknNzex645P86d12TZndnk3tuZ2exeYjQzjTijDzFHkj4Wamux++lH+d1/pAB/pr8Pvl5ir4A8wJ+KAU9kUsOunvvH51AbFfpeqqWtChBDx7M5V//8ed3hiWxKW3eh31TZHNf04pYSA0Cj/u7q2XjLA9hO1Vyc6YCve30vWxWgVbiMhpv7ZM1pFydaALK5Pk/dqF/VkMBH1Rl4pNmdhcpjWQCntwMO94R2uwkAG7d5l29x4h3AwVm/01bBR6ndNbPEQNdKLaL1yfdbnjHdAgAaVdAZRegob5eRBbDcbIgCPuhao03Zjf6MAnxFDq5ee9pcX+YAvOxfeI4OrcwAKEzXjSwze4XgamBBJaaKyLlfmkx72ldRd/hTQYySr75lRWKgawfvxz2hPTr55DOe/oKlZCET7ByORDLP+uKTKGCI6s0DgPVFRDhbcLyJAp75J5BRfV9N7i1TgKoBnSME12NTffwUew3bBVkZA+2qvFcAUGV7UlOOg+NEk3vrsxDx1IbG2ajBbPKPDMEnRTpn0XOzU5pznpxfOXPyLJeRLOTBfeffcNozZxOL+txzrUgHDk0drMxCas4u9ZyFIOdCBjVYXak8Kmg1m2Yhv5ogWcj/BtfvlpdyeQX3mnOWtuSeOCp0slP4La9aVbivZKGvcm+0j4/E124F1Mqgz18vvqJADzk7Ql955Uwe4FtiII7v78ZegYS8vf7L+AA9BCAeWJXDLQAAAABJRU5ErkJggg==") center/22px 22px no-repeat; image-rendering: pixelated;
+  }
+  .brand-name { font-family: var(--f-pixel); font-size: 15px; letter-spacing: .04em; }
+  .brand-domain { font-family: var(--f-mono); font-size: 12px; color: var(--muted-foreground); padding-left: 10px; border-left: 1px solid var(--border); }
+  .nav-d { display: flex; align-items: center; gap: 2px; margin-right: auto; }
+  .nav-d a {
+    display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: var(--radius-md);
+    font-size: 14px; font-weight: 500; color: var(--muted-foreground); transition: background-color .15s, color .15s;
+  }
+  .nav-d a:hover { color: var(--foreground); background: var(--accent-bg); }
+  .nav-d a[aria-current="page"] { color: var(--foreground); }
+  .header-search {
+    display: flex; align-items: center; gap: 8px; width: 220px; height: 36px; padding: 0 10px;
+    border: 1px solid var(--input); border-radius: var(--radius-md); background: var(--background-subtle);
+    color: var(--muted-foreground); font-size: 13px;
+  }
+  .header-search input { all: unset; flex: 1; min-width: 0; color: var(--foreground); font-size: 13px; }
+  .header-search input::placeholder { color: var(--slate-10); }
+  .nav-m { display: none; position: static; margin-left: auto; }
+  .nav-m summary {
+    list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px;
+    border: 1px solid var(--input); border-radius: var(--radius-md); font-size: 14px; font-weight: 500; cursor: pointer;
+  }
+  .nav-m summary::-webkit-details-marker { display: none; }
+  .nav-m[open] summary { background: var(--accent-bg); }
+  .nav-m .panel {
+    position: absolute; left: 0; right: 0; top: calc(var(--header-h) - 1px);
+    padding: 8px var(--gutter) 16px; background: var(--background); border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  }
+  .nav-m .panel a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--card); font-size: 14px; font-weight: 500; }
+
+  /* ───────── Intro ───────── */
+  .intro { padding: 44px 0 28px; }
+  .intro-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: end; }
+  .intro h1 { margin-top: 12px; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.25; font-weight: 800; letter-spacing: -.02em; }
+  .intro h1 em { font-style: normal; color: var(--primary); }
+  .intro p.lede { margin-top: 12px; max-width: 62ch; color: var(--muted-foreground); font-size: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(3, auto); border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+  .stats div { padding: 12px 20px; }
+  .stats div + div { border-left: 1px solid var(--border); }
+  .stats b { display: block; font-family: var(--f-mono); font-size: 22px; font-weight: 600; line-height: 1.2; }
+  .stats span { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
+
+  /* ───────── Featured (NO. 001) ───────── */
+  .featured {
+    display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+    border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); overflow: hidden;
+  }
+  .featured-media { position: relative; display: flex; flex-direction: column; border-right: 1px solid var(--border); background: var(--background-subtle); min-width: 0; }
+  .featured-media > a { position: relative; display: block; }
+  .featured-media img { width: 100%; height: auto; aspect-ratio: 1200 / 630; }
+  .roster { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 16px 20px; border-top: 1px solid var(--border); }
+  .roster-h { display: flex; justify-content: space-between; gap: 8px; font-family: var(--f-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted-foreground); }
+  .roster ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .roster li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); font-size: 11.5px; color: var(--muted-foreground); text-align: center; line-height: 1.3; min-width: 0; }
+  .roster li .obs-art { width: 44px; height: 44px; border: 0; background: transparent; }
+  .featured-media .tags { position: absolute; right: 14px; top: 14px; justify-content: flex-end; display: flex; flex-wrap: wrap; gap: 6px; }
+  .featured-body { display: flex; flex-direction: column; gap: 16px; padding: 28px; min-width: 0; }
+  .featured-body h2 { font-family: var(--f-pixel); font-size: clamp(26px, 2.6vw, 32px); font-weight: 400; line-height: 1.15; letter-spacing: .02em; }
+  .featured-body h2 small { display: block; margin-bottom: 6px; font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; color: var(--muted-foreground); }
+  .featured-body .tagline { color: var(--muted-foreground); }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .spec div { padding: 10px 14px; background: var(--background-subtle); min-width: 0; }
+  .spec div:nth-child(odd) { border-right: 1px solid var(--border); }
+  .spec div:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .spec dt { font-family: var(--f-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted-foreground); }
+  .spec dd { margin-top: 2px; font-size: 13.5px; font-weight: 500; }
+  .creator { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted-foreground); }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--input); background: var(--slate-3) url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAACXElEQVR42u1aPUsDQRB90YgiJmJECJEUKbTQJtiL2Nql8AdYKfgTBAvBnyBo5Q9IkS7YidiLFlpoYREMAdGAiigRsZjknNzex645P86d12TZndnk3tuZ2exeYjQzjTijDzFHkj4Wamux++lH+d1/pAB/pr8Pvl5ir4A8wJ+KAU9kUsOunvvH51AbFfpeqqWtChBDx7M5V//8ed3hiWxKW3eh31TZHNf04pYSA0Cj/u7q2XjLA9hO1Vyc6YCve30vWxWgVbiMhpv7ZM1pFydaALK5Pk/dqF/VkMBH1Rl4pNmdhcpjWQCntwMO94R2uwkAG7d5l29x4h3AwVm/01bBR6ndNbPEQNdKLaL1yfdbnjHdAgAaVdAZRegob5eRBbDcbIgCPuhao03Zjf6MAnxFDq5ee9pcX+YAvOxfeI4OrcwAKEzXjSwze4XgamBBJaaKyLlfmkx72ldRd/hTQYySr75lRWKgawfvxz2hPTr55DOe/oKlZCET7ByORDLP+uKTKGCI6s0DgPVFRDhbcLyJAp75J5BRfV9N7i1TgKoBnSME12NTffwUew3bBVkZA+2qvFcAUGV7UlOOg+NEk3vrsxDx1IbG2ajBbPKPDMEnRTpn0XOzU5pznpxfOXPyLJeRLOTBfeffcNozZxOL+txzrUgHDk0drMxCas4u9ZyFIOdCBjVYXak8Kmg1m2Yhv5ogWcj/BtfvlpdyeQX3mnOWtuSeOCp0slP4La9aVbivZKGvcm+0j4/E124F1Mqgz18vvqJADzk7Ql955Uwe4FtiII7v78ZegYS8vf7L+AA9BCAeWJXDLQAAAABJRU5ErkJggg==") center/24px no-repeat; image-rendering: pixelated; flex: none; }
+  .creator a { color: var(--foreground); font-weight: 600; }
+  .creator a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .creator .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--slate-8); }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+
+  /* ───────── Section heads ───────── */
+  .section { padding: 72px 0 0; }
+  .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  .section-head h2 { margin-top: 8px; font-size: clamp(21px, 2.2vw, 26px); font-weight: 800; letter-spacing: -.015em; line-height: 1.3; }
+  .section-head p { margin-top: 6px; color: var(--muted-foreground); font-size: 14px; max-width: 62ch; }
+  .link-more { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+  .link-more:hover { color: var(--foreground); }
+
+  /* ───────── Directory (itch.io 구조: 좌측 필터 + 정렬 탭 + 커버 카드) ───────── */
+  .directory { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .filters { display: grid; gap: 22px; }
+  .filters h3 { display: flex; align-items: center; justify-content: space-between; font-family: var(--f-mono); font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted-foreground); margin-bottom: 8px; }
+  .filters h3 button { all: unset; cursor: pointer; font-family: var(--f-sans); text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--slate-11); text-decoration: underline; text-underline-offset: 3px; }
+  .filter-group { display: grid; gap: 2px; border: 0; padding: 0; margin: 0; min-width: 0; }
+  .filter-group legend { padding: 0; width: 100%; }
+  .opt {
+    position: relative; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px;
+    border-radius: var(--radius-md); font-size: 14px; color: var(--muted-foreground); cursor: pointer; user-select: none;
+  }
+  .opt:hover { background: var(--accent-bg); color: var(--foreground); }
+  .opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .opt .box { width: 16px; height: 16px; flex: none; border: 1px solid var(--input); border-radius: 4px; display: grid; place-items: center; background: var(--background); }
+  .opt input[type="radio"] + .box { border-radius: 50%; }
+  .opt .box .i { width: 12px; height: 12px; stroke-width: 2.5; opacity: 0; color: var(--primary-foreground); }
+  .opt input:checked + .box { background: var(--primary); border-color: var(--primary); }
+  .opt input:checked + .box .i { opacity: 1; }
+  .opt input:checked ~ .lbl { color: var(--foreground); font-weight: 500; }
+  .opt input:focus-visible + .box { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .opt .count { margin-left: auto; font-family: var(--f-mono); font-size: 12px; color: var(--slate-10); }
+  .opt .lbl { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tabs { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: var(--radius-md); background: var(--muted); border: 1px solid var(--border); max-width: 100%; flex-wrap: wrap; }
+  .tab {
+    all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px;
+    border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); cursor: pointer; white-space: nowrap;
+  }
+  .tab:hover { color: var(--foreground); }
+  .tab[aria-selected="true"] { background: var(--slate-1); color: var(--foreground); box-shadow: 0 0 0 1px var(--input), 0 1px 2px rgba(0,0,0,.4); }
+  .tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .result-count { font-family: var(--f-mono); font-size: 12px; color: var(--muted-foreground); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .chip { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--background-subtle); font-size: 13px; color: var(--muted-foreground); }
+  .chip:hover { border-color: var(--input); color: var(--foreground); }
+
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .game {
+    display: flex; flex-direction: column; min-width: 0;
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); overflow: hidden;
+    transition: border-color .15s, transform .2s, box-shadow .2s;
+  }
+  .game:hover { border-color: var(--input); transform: translateY(-2px); box-shadow: 0 10px 30px -14px rgba(0,0,0,.8); }
+  .game[hidden] { display: none; }
+  .cover { position: relative; display: block; aspect-ratio: 315 / 250; overflow: hidden; border-bottom: 1px solid var(--border); background: #1b1530; }
+  .cover > svg { width: 100%; height: 100%; }
+  .cover .overlay { position: absolute; inset: 10px 10px auto 10px; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; }
+  .cover .no { font-family: var(--f-mono); font-size: 11px; font-weight: 600; letter-spacing: .06em; }
+  .game-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; flex: 1; }
+  .game-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .game-title h3 { font-family: var(--f-pixel); font-size: 17px; font-weight: 400; letter-spacing: .02em; line-height: 1.3; }
+  .game-title h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ver { font-family: var(--f-mono); font-size: 11px; color: var(--muted-foreground); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; white-space: nowrap; }
+  .game-desc { font-size: 13.5px; color: var(--muted-foreground); line-height: 1.6; }
+  .game-by { font-size: 13px; color: var(--muted-foreground); }
+  .game-by a { color: var(--foreground); font-weight: 500; }
+  .game-by a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .game-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .inputs { display: inline-flex; gap: 4px; color: var(--muted-foreground); }
+  .inputs span { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--muted); }
+  .inputs .i { width: 14px; height: 14px; }
+  .game-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); }
+  .game-foot .link-more { font-size: 13px; min-height: 34px; }
+  .empty { display: none; padding: 40px; text-align: center; border: 1px dashed var(--input); border-radius: var(--radius); color: var(--muted-foreground); }
+  .empty.show { display: block; }
+
+  /* SQUISH DODGE 커버: 실제 CC0 스프라이트 조합 */
+  .sd-scene { position: absolute; inset: 0; background: var(--img-bg) 0 0 / 48px 48px repeat; image-rendering: pixelated; animation: bg-scroll 6s linear infinite; }
+  .sd-scene::before { content: ""; position: absolute; inset: 0; background: rgba(12, 16, 36, .5); }
+  .sd-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: var(--ground-tile, linear-gradient(#59c23c 0 10%, #3f9b2d 10% 18%, #b9634a 18% 100%)); background-size: auto 100%; background-repeat: repeat-x; image-rendering: pixelated; }
+  .sp { position: absolute; image-rendering: pixelated; background-repeat: no-repeat; }
+  .sp-frog { --s: 2.6; width: calc(32px * var(--s)); height: calc(32px * var(--s)); background-image: var(--img-run); background-size: calc(384px * var(--s)) 100%; animation: run 0.9s steps(12) infinite; left: 24%; bottom: 21%; }
+  .sp-rock { --s: 1.3; width: calc(42px * var(--s)); height: calc(42px * var(--s)); background-image: var(--img-rock); background-size: calc(168px * var(--s)) 100%; animation: blink4 2.4s steps(4) infinite; left: 21%; top: 16%; }
+  .sp-saw { --s: 1.2; width: calc(38px * var(--s)); height: calc(38px * var(--s)); background-image: var(--img-saw); background-size: calc(304px * var(--s)) 100%; animation: saw 0.4s steps(8) infinite; right: 8%; bottom: 25%; }
+  .sp-ball { --s: 1.4; width: calc(28px * var(--s)); height: calc(28px * var(--s)); background-image: var(--img-ball); background-size: 100% 100%; right: 30%; bottom: 47%; animation: spin 1.2s steps(8) infinite; }
+  .sd-warn { position: absolute; left: 21%; top: 6%; width: calc(42px * 1.3); display: grid; place-items: center; height: 16px; border-top: 2px dashed rgba(255,90,54,.9); font-family: var(--f-pixel); font-size: 12px; color: #ff5a36; }
+  .sd-line { position: absolute; right: 10%; left: 46%; bottom: calc(25% + 22px); border-top: 2px dashed rgba(255,59,154,.85); }
+  .sd-line.hi { left: 50%; right: 34%; bottom: calc(47% + 19px); border-color: rgba(56,232,255,.85); }
+
+  @keyframes run { to { background-position-x: calc(-384px * var(--s)); } }
+  @keyframes idle { to { background-position-x: calc(-352px * var(--s)); } }
+  @keyframes blink4 { to { background-position-x: calc(-168px * var(--s)); } }
+  @keyframes blink-spike { to { background-position-x: calc(-216px * var(--s)); } }
+  @keyframes saw { to { background-position-x: calc(-304px * var(--s)); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes bg-scroll { to { background-position: 0 48px; } }
+
+  /* ───────── Articles (shadcn 카드·탭 · 공략/개발 노트 피드) ───────── */
+  .feed { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .post { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); min-width: 0; transition: border-color .15s, background-color .15s; }
+  .post:hover { border-color: var(--input); background: var(--slate-3); }
+  .post[hidden] { display: none; }
+  .post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--f-mono); font-size: 12px; color: var(--muted-foreground); }
+  .post-meta .read { display: inline-flex; align-items: center; gap: 4px; }
+  .post h3 { font-size: 16.5px; font-weight: 700; line-height: 1.45; letter-spacing: -.01em; }
+  .post h3 a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .post p { font-size: 14px; color: var(--muted-foreground); }
+  .tldr { display: grid; gap: 6px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--background); border: 1px solid var(--border); font-size: 13.5px; }
+  .tldr strong { font-family: var(--f-mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--muted-foreground); text-transform: uppercase; }
+  .tldr ul { display: grid; gap: 6px; }
+  .tldr li { position: relative; padding-left: 16px; color: var(--slate-12); }
+  .tldr li::before { content: ""; position: absolute; left: 2px; top: .7em; width: 6px; height: 2px; background: var(--primary); }
+  .tldr code, .post code, .guide code { font-family: var(--f-mono); font-size: .92em; padding: 1px 5px; border-radius: 4px; background: var(--slate-4); border: 1px solid var(--border); color: var(--slate-12); white-space: nowrap; }
+  .post-lead { padding: 0; overflow: hidden; }
+  .post-lead .lead-art { position: relative; height: 168px; border-bottom: 1px solid var(--border); background: #0f1222; overflow: hidden; }
+  .post-lead .lead-body { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 20px; }
+  .post-lead h3 { font-size: 20px; }
+  .post-list { display: grid; gap: 12px; }
+  .post-foot { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+  .post:hover .post-foot { color: var(--foreground); }
+
+  /* lead art: Narrow Gate 도해 (block.png 타일) */
+  .gate { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center; gap: 0; padding-top: 34px; }
+  .gate .b { width: 33px; height: 33px; background: var(--img-block) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; flex: none; }
+  .gate .gap { width: 42px; flex: none; position: relative; }
+  .gate .gap::after { content: "26–30px"; position: absolute; top: 40px; left: 50%; transform: translateX(-50%); font-family: var(--f-mono); font-size: 10px; color: var(--amber-11); white-space: nowrap; }
+  .gate .gap::before { content: ""; position: absolute; top: 34px; left: 0; right: 0; border-top: 1px solid var(--amber-11); }
+  .lead-frog { position: absolute; left: 50%; bottom: 14px; width: 21px; height: 90px; transform: translateX(-50%); background: var(--img-jump) center / 100% 100% no-repeat; image-rendering: pixelated; }
+  .lead-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: var(--ground-tile, linear-gradient(#59c23c 0 30%, #b9634a 30%)); background-size: auto 300%; background-position: 0 0; image-rendering: pixelated; }
+  .lead-tag { position: absolute; left: 14px; bottom: 22px; font-family: var(--f-mono); font-size: 11px; color: var(--slate-11); line-height: 1.5; }
+  .lead-tag b { color: var(--green-11); font-weight: 600; }
+
+  /* ───────── AD SLOT 가이드 ───────── */
+  .ad-zone { padding: 160px 0 0; }           /* 앞 섹션 조작부와 최소 150px+ 확보 */
+  .ad-slot {
+    position: relative; display: grid; place-items: center; gap: 6px; min-height: 120px; padding: 20px;
+    border: 1.5px dashed var(--slate-8); border-radius: var(--radius);
+    background: repeating-linear-gradient(135deg, rgba(237,238,240,.025) 0 10px, transparent 10px 20px), var(--background-subtle);
+    color: var(--muted-foreground); text-align: center;
+  }
+  .ad-slot .ad-label { display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-mono); font-size: 12px; font-weight: 600; letter-spacing: .12em; color: var(--slate-11); }
+  .ad-slot .ad-note { font-size: 12.5px; max-width: 60ch; }
+  .ad-slot .ad-meter { font-family: var(--f-mono); font-size: 11.5px; color: var(--green-11); }
+  .ad-slot .ad-meter.bad { color: #ff8d8d; }
+  .ad-slot .ad-tag { position: absolute; top: -10px; left: 14px; padding: 0 6px; background: var(--background); font-family: var(--f-mono); font-size: 11px; color: var(--slate-10); }
+  .ad-slot.in-article { margin: 160px 0 0; }
+
+  /* ───────── Guide ───────── */
+  .guide-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
+  .panel { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); min-width: 0; }
+  .panel-h { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 700; }
+  .panel-h .i { color: var(--muted-foreground); }
+  .panel-h .sub { margin-left: auto; font-family: var(--f-mono); font-size: 11.5px; font-weight: 400; color: var(--muted-foreground); }
+  .panel-b { padding: 16px 18px 18px; }
+  .span-5 { grid-column: span 5; }
+  .span-7 { grid-column: span 7; }
+  .span-12 { grid-column: span 12; }
+  .controls { display: grid; gap: 0; font-size: 14px; }
+  .controls > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .controls > div:last-child { border-bottom: 0; }
+  .controls dt { display: flex; flex-wrap: wrap; gap: 4px; }
+  .controls dd { color: var(--muted-foreground); }
+  .controls dd b { color: var(--foreground); font-weight: 600; }
+  .touch-note { margin-top: 12px; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--radius-md); background: var(--background); border: 1px solid var(--border); font-size: 13px; color: var(--muted-foreground); }
+  .touch-note .i { margin-top: 3px; color: var(--cyan-11); }
+
+  .forms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .form { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); min-width: 0; }
+  .form-stage { position: relative; height: 136px; display: flex; align-items: flex-end; justify-content: center; border-radius: 6px; background: linear-gradient(transparent calc(100% - 8px), #3a8f2a calc(100% - 8px)), repeating-linear-gradient(0deg, rgba(237,238,240,.04) 0 1px, transparent 1px 8px), #14162a; padding-bottom: 8px; overflow: hidden; }
+  .form-sprite { image-rendering: pixelated; background-repeat: no-repeat; outline: 1px dashed rgba(94,227,143,.5); outline-offset: 0; }
+  .f-normal { --s: 2; width: 64px; height: 64px; background-image: var(--img-idle); background-size: calc(352px * var(--s)) 100%; animation: idle 1.1s steps(11) infinite; }
+  .f-slim { width: 28px; height: 120px; background-image: var(--img-jump); background-size: 100% 100%; }
+  .f-flat { width: 120px; height: 28px; background-image: var(--img-fall); background-size: 100% 100%; }
+  .form h4 { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-family: var(--f-pixel); font-size: 14px; font-weight: 400; }
+  .form ul { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted-foreground); }
+  .form ul b { font-family: var(--f-mono); font-weight: 500; color: var(--foreground); }
+
+  .obstacles { display: grid; gap: 0; }
+  .obs { display: grid; grid-template-columns: 64px minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--border); }
+  .obs:first-child { border-top: 0; }
+  .obs.head { padding-block: 10px; font-family: var(--f-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted-foreground); background: var(--background-subtle); }
+  .obs-art { width: 56px; height: 56px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--radius-md); background: #14162a; }
+  .obs-art i { display: block; image-rendering: pixelated; background-repeat: no-repeat; }
+  .a-rock { --s: 1; width: 42px; height: 42px; background-image: var(--img-rock); background-size: 168px 42px; animation: blink4 2.4s steps(4) infinite; }
+  .a-block { width: 33px; height: 33px; background-image: var(--img-block); background-size: 100% 100%; }
+  .a-spike { --s: .85; width: calc(54px * var(--s)); height: calc(52px * var(--s)); background-image: var(--img-spike); background-size: calc(216px * var(--s)) 100%; animation: blink-spike 2.6s steps(4) infinite; }
+  .a-saw { --s: 1.1; width: calc(38px * var(--s)); height: calc(38px * var(--s)); background-image: var(--img-saw); background-size: calc(304px * var(--s)) 100%; animation: saw .4s steps(8) infinite; }
+  .a-ball { width: 34px; height: 34px; background-image: var(--img-ball); background-size: 100% 100%; animation: spin 1.4s steps(8) infinite; }
+  .obs-name b { display: block; font-size: 14.5px; font-weight: 700; }
+  .obs-name span { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted-foreground); }
+  .obs-name .badge { display: inline-flex; margin-top: 6px; height: 22px; font-size: 11.5px; }
+  .obs-num { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted-foreground); line-height: 1.7; }
+  .obs-num b { color: var(--foreground); font-weight: 500; }
+  .obs-tip { font-size: 13.5px; }
+  .obs-tip b { display: inline-flex; align-items: center; gap: 4px; }
+
+  .phases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+  .phase { position: relative; padding: 16px 18px 18px; border-left: 1px solid var(--border); min-width: 0; }
+  .phase:first-child { border-left: 0; }
+  .phase .bar { height: 4px; border-radius: 2px; margin-bottom: 14px; background: var(--slate-5); overflow: hidden; }
+  .phase .bar i { display: block; height: 100%; background: var(--primary); }
+  .phase .t { font-family: var(--f-mono); font-size: 12px; color: var(--muted-foreground); }
+  .phase h4 { margin-top: 2px; font-size: 15px; font-weight: 700; }
+  .phase p { margin-top: 6px; font-size: 13px; color: var(--muted-foreground); }
+  .phase .bpm { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-mono); font-size: 12px; color: var(--violet-11); }
+
+  .score { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .score > div { padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); min-width: 0; }
+  .score b { display: block; font-family: var(--f-mono); font-size: 24px; font-weight: 600; line-height: 1.2; }
+  .score b small { font-size: 13px; font-weight: 400; color: var(--muted-foreground); }
+  .score span { display: block; margin-top: 4px; font-size: 13px; color: var(--muted-foreground); }
+
+  /* ───────── Creator / changelog / FAQ ───────── */
+  .duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .maker { display: flex; gap: 14px; align-items: flex-start; }
+  .maker .avatar { width: 48px; height: 48px; background-size: 36px; }
+  .maker h3 { font-size: 16px; font-weight: 700; }
+  .maker p { margin-top: 4px; font-size: 13.5px; color: var(--muted-foreground); }
+  .maker-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .changelog { margin-top: 18px; display: grid; gap: 0; border-top: 1px solid var(--border); }
+  .changelog li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; color: var(--muted-foreground); }
+  .changelog li:last-child { border-bottom: 0; }
+  .changelog b { font-family: var(--f-mono); font-size: 12.5px; font-weight: 600; color: var(--foreground); }
+  .faq details { border-bottom: 1px solid var(--border); }
+  .faq details:last-of-type { border-bottom: 0; }
+  .faq summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 10px 18px; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary .i { color: var(--muted-foreground); transition: transform .2s; }
+  .faq details[open] summary .i { transform: rotate(180deg); }
+  .faq details p { padding: 0 18px 16px; font-size: 14px; color: var(--muted-foreground); }
+
+  /* ───────── Footer (7 링크) ───────── */
+  .site-footer { margin-top: 96px; border-top: 1px solid var(--border); background: var(--background-subtle); }
+  .foot-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; padding: 32px 0 20px; align-items: start; }
+  .foot-nav { display: flex; flex-wrap: wrap; gap: 4px 2px; justify-content: flex-end; }
+  .foot-nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: var(--radius-sm); font-size: 13.5px; color: var(--muted-foreground); }
+  .foot-nav a:hover { color: var(--foreground); background: var(--accent-bg); }
+  .foot-brand p { margin-top: 8px; font-size: 13px; color: var(--muted-foreground); max-width: 52ch; }
+  .foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding: 16px 0 28px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-foreground); }
+  .foot-bottom .mono { font-size: 11.5px; }
+  .verify { display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-mono); font-size: 11.5px; color: var(--green-11); }
+
+  /* ───────── Responsive ───────── */
+  @media (max-width: 1100px) {
+    .directory { grid-template-columns: 1fr; }
+    .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+    .header-search { display: none; }
+  }
+  @media (max-width: 960px) {
+    .featured { grid-template-columns: 1fr; }
+    .featured-media { border-right: 0; border-bottom: 1px solid var(--border); }
+    .feed { grid-template-columns: 1fr; }
+    .span-5, .span-7 { grid-column: span 12; }
+    .duo { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .intro-grid { grid-template-columns: 1fr; }
+    .stats { justify-self: start; }
+  }
+  @media (max-width: 820px) {
+    .nav-d, .brand-domain { display: none; }
+    .nav-m { display: block; }
+    .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .phase:nth-child(3) { border-left: 0; }
+    .phase:nth-child(n+3) { border-top: 1px solid var(--border); }
+    .obs { grid-template-columns: 56px minmax(0, 1fr); gap: 10px 14px; }
+    .obs.head { display: none; }
+    .obs-num, .obs-tip { grid-column: 2; }
+    .foot-top { grid-template-columns: 1fr; }
+    .foot-nav { justify-content: flex-start; margin-left: -10px; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 15px; }
+    .intro { padding: 28px 0 20px; }
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+    .stats div { padding: 10px 12px; }
+    .stats b { font-size: 18px; }
+    .featured-body { padding: 20px 16px; }
+    .spec { grid-template-columns: 1fr; }
+    .spec div:nth-child(odd) { border-right: 0; }
+    .spec div:nth-child(n+2) { border-top: 1px solid var(--border); }
+    .cta-row .btn { flex: 1 1 100%; }
+    .roster { padding: 14px 16px; }
+    .roster ul { gap: 4px; }
+    .roster li { font-size: 10.5px; padding: 8px 2px 6px; }
+    .roster li .obs-art { width: 36px; height: 36px; }
+    .roster li .obs-art i { transform: scale(.8); }
+    .roster-h span:last-child { display: none; }
+    .filters { grid-template-columns: 1fr; }
+    .filter-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .filter-group legend { grid-column: 1 / -1; }
+    .opt { min-height: 40px; }
+    .grid { grid-template-columns: 1fr; }
+    .section { padding-top: 56px; }
+    .forms { grid-template-columns: 1fr; }
+    .form-stage { height: 128px; }
+    .score { grid-template-columns: 1fr; }
+    .phases { grid-template-columns: 1fr; }
+    .phase { border-left: 0 !important; }
+    .phase:nth-child(n+2) { border-top: 1px solid var(--border); }
+    .ad-slot { min-height: 250px; }
+    .controls > div { grid-template-columns: 1fr; gap: 6px; }
+    .post, .post-lead .lead-body { padding: 16px; }
+    .panel-h .sub { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Lucide icon sprite (ISC License · lucide.dev) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol>
+  <symbol id="i-gamepad" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
+  <symbol id="i-commit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+  <symbol id="i-dashed" viewBox="0 0 24 24"><path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 3h1"/><path d="M9 21h1"/><path d="M14 3h1"/><path d="M14 21h1"/><path d="M3 9v1"/><path d="M21 9v1"/><path d="M3 14v1"/><path d="M21 14v1"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 18h16"/><path d="M4 6h16"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="POCKET ARCADE 홈" aria-current="page">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">POCKET ARCADE</span>
+      <span class="brand-domain">ocdol.com</span>
+    </a>
+    <nav class="nav-d" aria-label="주요 메뉴">
+      <a href="/" aria-current="page">게임</a>
+      <a href="/#guide">가이드</a>
+      <a href="/faq">FAQ</a>
+      <a href="/devlog">개발 노트</a>
+      <a href="/about">소개</a>
+      <a href="/contact">문의</a>
+    </nav>
+    <label class="header-search">
+      <svg class="i"><use href="#i-search"/></svg>
+      <span class="sr-only">게임·아티클 검색</span>
+      <input type="search" placeholder="게임, 공략, 개발 노트 검색" id="q" autocomplete="off">
+    </label>
+    <details class="nav-m">
+      <summary><svg class="i"><use href="#i-menu"/></svg>메뉴</summary>
+      <nav class="panel" aria-label="모바일 메뉴">
+        <a href="/">게임</a><a href="/#guide">가이드</a><a href="/faq">FAQ</a>
+        <a href="/devlog">개발 노트</a><a href="/about">소개</a><a href="/contact">문의</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ───── Intro ───── -->
+  <section class="intro" aria-labelledby="page-title">
+    <div class="wrap intro-grid">
+      <div>
+        <span class="eyebrow"><span class="dot"></span>Browser games · Devlog · Guides</span>
+        <h1 id="page-title">설치 없이 바로 하는 <em>작은 아케이드</em>,<br>그리고 그 게임을 만든 기록</h1>
+        <p class="lede">POCKET ARCADE는 브라우저에서 즉시 실행되는 1–5분 단위의 무료 웹 게임 디렉터리입니다. 모든 게임에 조작법·공략·개발 노트를 함께 실어, 플레이 전후로 읽을거리가 있는 아케이드를 지향합니다.</p>
+      </div>
+      <dl class="stats" aria-label="사이트 요약">
+        <div><dt class="sr-only">게임</dt><dd><b>3</b><span>브라우저 게임</span></dd></div>
+        <div><dt class="sr-only">아티클</dt><dd><b>6</b><span>공략·개발 노트</span></dd></div>
+        <div><dt class="sr-only">설치</dt><dd><b>0</b><span>설치·회원가입</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ───── Featured NO. 001 ───── -->
+  <section class="wrap" aria-labelledby="featured-title">
+    <article class="featured">
+      <div class="featured-media"><a href="/" aria-label="SQUISH DODGE 플레이 화면으로 이동">
+        <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABLAAAAJ2CAIAAADAIuwLAAAonUlEQVR42u3db6wd5ZkY8OfGtyKpMKSOsZBZFi4hBl8rLkTZlaINlrKKEmwcRSEkn/phq72LcSJbW2urqkVKTKS0qrpKK6PEeGvUrpQvmyUBJGNDPjSSSRRpg0LWkq/B/LmwLBYyjhNjqwHt2u6Hwafnzjkzd2bOmXPOnPn9PkTnz8wzM+8cxzx+nnnfmc13fi6a7PLFS40+/5lVHzD+xt/4G3/jb/yNv/E3/sbf+Bv/sWj2rwEAAAAJIQAAABJCAAAAJIQAAABICAEAAJAQAgAAICEEAACQEAIAACAhBAAAQEIIAACAhBAAAAAJIQAAABJCAAAAJIQAAABICAEAAJAQAgAAICEEAABAQggAAICEEAAAAAkhAAAAEkIAAAAkhAAAAEgIAQAAkBACAAAgIQQAAEBCCAAAgIQQAACAXLN1BL35p3cbWQAAgCF67dNPhwohAAAAEkIAAABislpGo86aZsrli5cafQNmVjU7Jzf+xt/4G3/jb/yNv/E3/sbf+Nc6/rU+kadCCAAAEFpGAQAAkBACAAAgIQQAAEBCCAAAgIQQAAAACSEAAAASQgAAACSEAAAASAgBAACQEAIAACAhBAAAQEIIAACAhBAAAAAJIQAAABJCAAAAJIQAAABICAEAAJAQAgAAICEEAABAQggAAICEEAAAAAkhAAAAEkIAAAAJIQAAABJCAAAAJIQAAABICAEAAJAQAgAAICEEAABAQggAAICEEAAAgAaYvXzxUn3Raw2emFnV7Jx2BENk/I2/8Tf+xt/4G3/jb/yNv/GfgvGv496pEAIAALTU7HRf3n9+eH/Ot/9p185Se2VtX3avZMusaP/lewci4j9+bUfndZZkm+69iujeK0t3tKzt849Y39iWjZx/FwYZpfzRKx4hf7Tzo1Ubz2p/aoqPYZF7NMgZAgAQKoQAAACECmG+rMpGb6Uuv3aX9W3+5/kxo0AtqEitqWxlaXLGtuwolT2f/KMPd3xGM+bdxyp7vVG4Nth77wbfEgCAUCEEAAAgVAhjrDXD7tpF8TpGd+2lyHNrRSKPsrJU/Hm2audWdmzzRymr4lStljisOmTd458/2sWfF612vcWrjkW2LPv0JgAAoUIIAABAqBDGCGcfza+lZNWyiuwVE18bjIHnLx18bIt8W62+VLxaO94xLztbbNY6PMO93uLRJn+cAQAIFUIAAABm1QMnc43EKPDM2CTUFSdzbGOAZyarje1kVnoBACBUCAEAAAjrEDbRKNe1i5JzjdY3h2T+PKXDmi90Mp/eVG8EACBUCAEAAAgVwhjhE3H5q6tV26v32+STyxcvxSRVhLLOodpco72zg1YbpUGewIzGrn2XP+bJt8Man2GNnvlFAQBChRAAAIBQIYxGPWdYfKW1InuVrZZM65Njwx2lGKC6VcfTpHXctfw1CYuvWFi8QlutWlu2rgsAQKgQAgAAECqE0ahaVlbdo9pekVHz6a041b0OYfHnA4tUw7JGo/golX1irci+WXdhktd4HKSKWK1G132P8u9C8S0BAAgVQgAAACbNzMc3f3boQed+vi15sfSpw7VfwKpm57TJLKMN/gEZf+Nv/I2/8Tf+xt/4G3/jb/zrHP9a0ysVQgAAgNAyCgAAgIQQAAAACSEAAAASQgAAACSEAAAASAgBAACQEAIAACAhBAAAQEIIAACAhBAAAAAJIQAAABJCAAAAJIQAAABICAEAAJAQAgAAICEEAABAQggAAICEEAAAAAkhAAAAEkIAAAAkhAAAAEgIAQAAiIiYnczTWnpjyb0BgOGau3HOIAAQKoQAAABICAEAACSEAAAASAgBAACQEAIAACAhBAAAQEIIAACAhBAAAAAJIQAAABJCAAAAJIQAAABICAEAAJAQAgAAICEEAABAQggAAICEEAAAAAkhAAAAEkIAAAAkhAAAAAxidmZVjTlhrcEBgHH9vXz54iVDMUbG3/gb/3aOfx33TsIGAAAQWkYBAACQEAIAACAhBAAAYCrNGgIAYMpcOHemhVd99bVr3XogVAgBAACQEAIAABBaRgGAaEmn6KuvPd93g613/5vkxY6/eKD7840b5goe4sTJpdQunU8GlHMOySEO/OUjydsjT3+/72a33Hxn6B0FQoUQAACAUCEEANrqxX94M+urxWOLAwavXBjsHHp+83zBgKmz7b2u237/BrcbCBVCAAAAJIQAAACEllEAgIiIF184nnoBECqEAAAASAgBAAAILaMAAI3UWZEv5TN3b5uCq9u6ZbtbDIQKIQAAABJCAAAAQssoANB23zn4cHSt535w3/7UBh/dcNOIT+mVk68PeOhOhI6F3Tuja437PQu73HogVAgBAACQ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afn31xQ/K2hpQljrwr4jWDXYwsphYWXjb/yNv/E3/sbf+Bv/EZ6V8ff7H9f413HvtIwCAACEZwgBAACQEAIAABAmlQEAgCgxi8x7B+ainllkhnhWq9esc+NAhRAAAEBCCAAAgIQQAAAACSEAAABhUhkAAFoqNTHMhQMlNq5PamKY8wdKbAyECiEAAICEEAAAAAkhAAAAEkIAAACm1czcTXcYBQAAgFAhBAAAoCVmvv/cHxsFAACAUCEEAACgJWZ/efwlowAAABAqhAAAALQrIfzEpo99YtPH6juM+OKLL7744osvvvjiiy+++JMWX4UQAACgpWb2/PWNRgEAACA8QwgAAICEMPTXii+++OKLL7744osvvvjiT3F8FUIAAIDwDCEAAAChZRQAAAAJIQAAABJCAAAA2psQHn7zncNvvlPfCYkvvvjiiy+++OKLL7744os/mvgqhAAAAC01m6Sb2264Zlj5a+d1ElN88cUXX3zxxRdffPHFF1/8yYyvQggAANBSs2V3WDq5PiLihgs1nZD44osvvvjiiy+++OKLL774o4mvQggAANBSs+8dmIuI+NavY6XO1KQPdf1ProqIwxtO9e1M7f4k2Ut88cUXX3zxxRdffPHFF1/8yYyvQggAANBSM3M33RERV+1YWnEummUZZ0Rnryy9W4ovvvjiiy+++OKLL7744os/OfFVCAEAAFpq5q8//9mI2PvCmYIZ597b13Y+SfbK0rul+OKLL7744osvvvjiiy+++JMTX4UQAACgpWae2X1fRLz14m8LZpzX3/bhzifJXll6txRffPHFF1988cUXX3zxxRd/cuKrEAIAAESrK4RlM85qxBdffPHFF1988cUXX3zxxZ+c+CqEAAAAoUIIAABAi6gQAgAAtNRs/te/e/e9FUN86INXVT68+OKLL7744osvvvjiiy+++OOKr0IIAAAQKoR9ssYi2aftbW9729ve9ra3ve1tb3vb276J26sQAgAAtNTME/d/IfTUii+++OKLL7744osvvvjity++CiEAAEBYhxAAAICwDiEAAAASQgAAACSEAAAAxBSvQxhm3RFffPHFF1988cUXX3zxxW9BfBVCAACAMMtoiax0kGxVfPHFF1988cUXX3zxxRdf/EmIr0IIAADQUjNP3P8FGbP44osvvvjiiy+++OKLL34L46sQAgAAhAqhWXfEF1988cUXX3zxxRdffPFbFF+FEAAAIMwyCgAAQIuoEAIAAEgIAQAAkBACAAAgIQQAAEBCCAAAgIQQAAAACSEAAAASQgAAACSEAAAASAgBAACQEAIAACAhBAAAQEIIAADAGMzmf/27d99bMcSHPnhV5cOLL7744osvvvjiiy+++OKLP674KoQAAAChQtgnayySfdre9ra3ve1tb3vb2972tre97Zu4vQohAABAS808cf8XQk+t+OKLL7744osvvvjiiy9+++KrEAIAALTUzDO77zMKAAAAYR1CAAAAJIQAAABICAEAAIgWrEMYZt0RX3zxxRdffPHFF1988cVvQXwVQgAAgDDLaImsdJBsVXzxxRdffPHFF1988cUXX/xJiK9CCAAA0FIzT9z/BRmz+OKLL7744osvvvjiiy9+C+OrEAIAAIQKoVl3xBdffPHFF1988cUXX3zxWxRfhRAAACDMMgoAAECLqBACAABICAEAAJAQAgAAICEEAABAQggAAICEEAAAAAkhAAAAEkIAAAAkhAAAAEgIAQAAkBACAAAgIQQAAEBCCAAAwBjM5n/9u3ffWzHEhz54VeXDiy+++OKLL7744osvvvjiiz+u+CqEAAAAoULYJ2sskn3a3va2t73tbW9729ve9ra3ve2buL0KIQAAQEvNPHH/F0JPrfjiiy+++OKLL7744osvfvviqxACAAC01P8DN6xLwoN1kJwAAAAASUVORK5CYII=" width="1200" height="630" alt="SQUISH DODGE 공유 카드: 머리띠를 맨 Ninja Frog가 돌 블록·가시 블록·톱날 사이에서 버티는 픽셀 아트">
+        <span class="tags">
+          <span class="badge badge-solid"><svg class="i"><use href="#i-zap"/></svg>이번 주 피처드</span>
+          <span class="badge badge-solid"><svg class="i"><use href="#i-globe"/></svg>브라우저 실행</span>
+        </span>
+      </a>
+      <div class="roster">
+        <div class="roster-h"><span>등장 장애물 5종</span><span>Pixel Adventure 1 · CC0</span></div>
+        <ul>
+          <li><span class="obs-art"><i class="a-rock" aria-hidden="true"></i></span>Rock Head</li>
+          <li><span class="obs-art"><i class="a-block" aria-hidden="true"></i></span>Blocks</li>
+          <li><span class="obs-art"><i class="a-spike" aria-hidden="true"></i></span>Spike Head</li>
+          <li><span class="obs-art"><i class="a-saw" aria-hidden="true"></i></span>Saw</li>
+          <li><span class="obs-art"><i class="a-ball" aria-hidden="true"></i></span>Spiked Ball</li>
+        </ul>
+      </div>
+      </div>
+      <div class="featured-body">
+        <h2 id="featured-title"><small>NO. 001 · v1.5</small>SQUISH DODGE</h2>
+        <p class="tagline">누르는 동안 몸이 변합니다. <b>↑ 홀쭉</b>은 위에서 떨어지는 틈을, <b>↓ 납작</b>은 옆에서 날아오는 톱날을 통과합니다. 점프 없이 변형만으로 버티는 무한 회피 아케이드.</p>
+        <div class="badge-row">
+          <span class="badge badge-orange">아케이드 · 회피</span>
+          <span class="badge"><svg class="i"><use href="#i-keyboard"/></svg>키보드</span>
+          <span class="badge"><svg class="i"><use href="#i-phone"/></svg>멀티터치</span>
+          <span class="badge"><svg class="i"><use href="#i-clock"/></svg>1–3분</span>
+          <span class="badge badge-play"><svg class="i"><use href="#i-check"/></svg>무료</span>
+        </div>
+        <dl class="spec">
+          <div><dt>Canvas</dt><dd>320 × 400 · 4:5 픽셀</dd></div>
+          <div><dt>Forms</dt><dd>32² · 14×60 · 60×14</dd></div>
+          <div><dt>Score</dt><dd>10점/초 + CLOSE CALL +25</dd></div>
+          <div><dt>BGM</dt><dd>칩튠 128 → 152 BPM</dd></div>
+        </dl>
+        <div class="creator">
+          <span class="avatar" aria-hidden="true"></span>
+          <span>by <a href="/about">ocdol</a></span><span class="sep" aria-hidden="true"></span>
+          <a href="/devlog">개발 노트 5편</a><span class="sep" aria-hidden="true"></span>
+          <a href="/faq">FAQ</a>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" href="/" data-cta><svg class="i i-lg"><use href="#i-play"/></svg>지금 플레이</a>
+          <a class="btn btn-outline btn-lg" href="#guide" data-cta><svg class="i i-lg"><use href="#i-book"/></svg>플레이 가이드</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ───── Directory ───── -->
+  <section class="section" id="games" aria-labelledby="dir-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow"><svg class="i i-sm"><use href="#i-grid"/></svg>Game directory</span>
+          <h2 id="dir-title">브라우저 게임 디렉터리</h2>
+          <p>모든 게임은 HTML5로 제작되어 PC·모바일 브라우저에서 바로 실행됩니다. 장르·입력 방식·한 판 길이로 골라 보세요.</p>
+        </div>
+      </div>
+
+      <div class="directory">
+        <aside class="filters" aria-label="게임 필터" data-cta>
+          <fieldset class="filter-group" data-filter="genre">
+            <legend><h3>장르 <button type="button" data-reset>초기화</button></h3></legend>
+            <label class="opt"><input type="radio" name="genre" value="all" checked><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="lbl">전체</span><span class="count">3</span></label>
+            <label class="opt"><input type="radio" name="genre" value="arcade"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="lbl">아케이드</span><span class="count">1</span></label>
+            <label class="opt"><input type="radio" name="genre" value="rhythm"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="lbl">리듬</span><span class="count">1</span></label>
+            <label class="opt"><input type="radio" name="genre" value="puzzle"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="lbl">퍼즐·액션</span><span class="count">1</span></label>
+          </fieldset>
+          <fieldset class="filter-group" data-filter="input">
+            <legend><h3>입력 방식</h3></legend>
+            <label class="opt"><input type="checkbox" name="input" value="keyboard"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="lbl"><svg class="i"><use href="#i-keyboard"/></svg>키보드</span><span class="count">2</span></label>
+            <label class="opt"><input type="checkbox" name="input" value="touch"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="lbl"><svg class="i"><use href="#i-phone"/></svg>터치스크린</span><span class="count">3</span></label>
+            <label class="opt"><input type="checkbox" name="input" value="mouse"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="lbl"><svg class="i"><use href="#i-mouse"/></svg>마우스</span><span class="count">2</span></label>
+          </fieldset>
+          <fieldset class="filter-group" data-filter="session">
+            <legend><h3>한 판 길이</h3></legend>
+            <label class="opt"><input type="radio" name="session" value="all" checked><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="lbl">상관없음</span></label>
+            <label class="opt"><input type="radio" name="session" value="short"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="lbl">1분 내외</span><span class="count">1</span></label>
+            <label class="opt"><input type="radio" name="session" value="mid"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="lbl">1–3분</span><span class="count">1</span></label>
+            <label class="opt"><input type="radio" name="session" value="long"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span class="lbl">3–5분</span><span class="count">1</span></label>
+          </fieldset>
+        </aside>
+
+        <div>
+          <div class="toolbar" data-cta>
+            <div class="tabs" role="tablist" aria-label="정렬">
+              <button class="tab" role="tab" aria-selected="true" data-sort="popular">인기순</button>
+              <button class="tab" role="tab" aria-selected="false" data-sort="new">최신 업데이트</button>
+              <button class="tab" role="tab" aria-selected="false" data-sort="short">짧은 한 판</button>
+            </div>
+            <span class="result-count" id="result-count" aria-live="polite">3개 게임</span>
+          </div>
+          <div class="chips" aria-label="인기 태그">
+            <a class="chip" href="#games">#픽셀아트</a>
+            <a class="chip" href="#games">#원버튼</a>
+            <a class="chip" href="#games">#하이스코어</a>
+            <a class="chip" href="#games">#칩튠</a>
+            <a class="chip" href="#games">#모바일지원</a>
+          </div>
+
+          <div class="grid" id="game-grid">
+            <!-- NO. 001 -->
+            <article class="game" data-genre="arcade" data-input="keyboard touch" data-session="mid" data-pop="1" data-updated="20261209" data-len="2">
+              <a class="cover" href="/" aria-label="SQUISH DODGE 커버 — 플레이하기">
+                <span class="sd-scene" aria-hidden="true">
+                  <span class="sd-warn">!</span>
+                  <span class="sp sp-rock"></span>
+                  <span class="sd-line hi"></span>
+                  <span class="sp sp-ball"></span>
+                  <span class="sd-line"></span>
+                  <span class="sp sp-saw"></span>
+                  <span class="sp sp-frog"></span>
+                  <span class="sd-ground"></span>
+                </span>
+                <span class="overlay"><span class="badge badge-solid"><svg class="i"><use href="#i-play"/></svg>브라우저 실행</span><span class="badge badge-solid no">NO. 001</span></span>
+              </a>
+              <div class="game-body">
+                <div class="game-title"><h3><a href="/">SQUISH DODGE</a></h3><span class="ver">v1.5</span></div>
+                <p class="game-desc">↑ 홀쭉·↓ 납작 홀드 변형으로 위·옆 장애물 5종을 피하는 무한 회피 아케이드.</p>
+                <p class="game-by">by <a href="/about">ocdol</a> · 2026.12 업데이트</p>
+                <div class="game-meta">
+                  <span class="badge badge-orange">아케이드</span>
+                  <span class="badge"><svg class="i"><use href="#i-clock"/></svg>1–3분</span>
+                  <span class="inputs" aria-label="지원 입력: 키보드, 터치"><span title="키보드"><svg class="i"><use href="#i-keyboard"/></svg></span><span title="터치스크린"><svg class="i"><use href="#i-phone"/></svg></span></span>
+                </div>
+                <div class="game-foot">
+                  <a class="btn btn-primary btn-sm" href="/" data-cta><svg class="i"><use href="#i-play"/></svg>플레이</a>
+                  <a class="link-more" href="/devlog">개발 노트 <svg class="i i-sm"><use href="#i-arrow"/></svg></a>
+                </div>
+              </div>
+            </article>
+
+            <!-- NO. 002 -->
+            <article class="game" data-genre="rhythm" data-input="keyboard touch mouse" data-session="short" data-pop="2" data-updated="20261128" data-len="1">
+              <a class="cover" href="/games/pulse-stack" aria-label="PULSE STACK 커버 — 플레이하기">
+                <svg viewBox="0 0 126 100" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect width="126" height="100" fill="#1a1033"/>
+                  <g fill="#2a1d4d"><rect x="0" y="20" width="126" height="1"/><rect x="0" y="40" width="126" height="1"/><rect x="0" y="60" width="126" height="1"/><rect x="21" y="0" width="1" height="100"/><rect x="42" y="0" width="1" height="100"/><rect x="84" y="0" width="1" height="100"/><rect x="105" y="0" width="1" height="100"/></g>
+                  <g shape-rendering="geometricPrecision" fill="none"><circle cx="63" cy="28" r="15" stroke="#ffca16" stroke-opacity=".55" stroke-width="1"/><circle cx="63" cy="28" r="22" stroke="#ffca16" stroke-opacity=".25" stroke-width="1"/><circle cx="63" cy="28" r="29" stroke="#ff8dcc" stroke-opacity=".14" stroke-width="1"/></g>
+                  <rect x="49" y="24" width="28" height="7" fill="#ffd84d"/><rect x="49" y="24" width="28" height="2" fill="#fff1a8"/>
+                  <rect x="36" y="27" width="9" height="1" fill="#ffd84d" opacity=".6"/><rect x="30" y="27" width="4" height="1" fill="#ffd84d" opacity=".35"/>
+                  <rect x="47" y="34" width="32" height="7" fill="#ffb224"/><rect x="47" y="34" width="32" height="2" fill="#ffd27a"/>
+                  <rect x="45" y="41" width="34" height="7" fill="#ff8b3e"/><rect x="45" y="41" width="34" height="2" fill="#ffb27a"/>
+                  <rect x="45" y="48" width="36" height="7" fill="#ff6b6b"/><rect x="45" y="48" width="36" height="2" fill="#ff9d9d"/>
+                  <rect x="43" y="55" width="38" height="7" fill="#f25fae"/><rect x="43" y="55" width="38" height="2" fill="#ff98cf"/>
+                  <rect x="43" y="62" width="40" height="7" fill="#c06be0"/><rect x="43" y="62" width="40" height="2" fill="#dc9cf2"/>
+                  <rect x="41" y="69" width="44" height="7" fill="#8f6bf0"/><rect x="41" y="69" width="44" height="2" fill="#b49cff"/>
+                  <rect x="22" y="76" width="82" height="3" fill="#3b2a6b"/>
+                  <g fill="#3b2a6b"><rect x="15" y="86" width="5" height="6"/><rect x="22" y="86" width="5" height="6"/><rect x="29" y="86" width="5" height="6"/><rect x="36" y="86" width="5" height="6"/><rect x="43" y="86" width="5" height="6"/><rect x="50" y="86" width="5" height="6"/><rect x="64" y="86" width="5" height="6"/><rect x="71" y="86" width="5" height="6"/><rect x="78" y="86" width="5" height="6"/><rect x="85" y="86" width="5" height="6"/><rect x="92" y="86" width="5" height="6"/><rect x="99" y="86" width="5" height="6"/><rect x="106" y="86" width="5" height="6"/></g>
+                  <rect x="57" y="84" width="5" height="10" fill="#ffca16"/>
+                  <g fill="#ffca16"><rect x="88" y="22" width="2" height="2"/><rect x="92" y="18" width="2" height="2"/><rect x="34" y="16" width="2" height="2"/></g>
+                  <text x="104" y="47" fill="#fff1a8" font-family="Galmuri11, monospace" font-size="6.5" text-anchor="middle">PERFECT</text>
+                  <text x="104" y="55" fill="#ff8dcc" font-family="Galmuri11, monospace" font-size="5" text-anchor="middle">x12</text>
+                </svg>
+                <span class="overlay"><span class="badge badge-solid"><svg class="i"><use href="#i-play"/></svg>브라우저 실행</span><span class="badge badge-solid no">NO. 002</span></span>
+              </a>
+              <div class="game-body">
+                <div class="game-title"><h3><a href="/games/pulse-stack">PULSE STACK</a></h3><span class="ver">v1.0</span></div>
+                <p class="game-desc">비트에 맞춰 원버튼으로 블록을 떨어뜨려 쌓는 리듬 타워. PERFECT 판정이면 블록 폭이 줄지 않습니다.</p>
+                <p class="game-by">by <a href="/about">ocdol</a> · 2026.11 업데이트</p>
+                <div class="game-meta">
+                  <span class="badge badge-amber">리듬</span>
+                  <span class="badge"><svg class="i"><use href="#i-clock"/></svg>1분 내외</span>
+                  <span class="inputs" aria-label="지원 입력: 키보드, 터치, 마우스"><span title="키보드"><svg class="i"><use href="#i-keyboard"/></svg></span><span title="터치스크린"><svg class="i"><use href="#i-phone"/></svg></span><span title="마우스"><svg class="i"><use href="#i-mouse"/></svg></span></span>
+                </div>
+                <div class="game-foot">
+                  <a class="btn btn-primary btn-sm" href="/games/pulse-stack" data-cta><svg class="i"><use href="#i-play"/></svg>플레이</a>
+                  <a class="link-more" href="/devlog">개발 노트 <svg class="i i-sm"><use href="#i-arrow"/></svg></a>
+                </div>
+              </div>
+            </article>
+
+            <!-- NO. 003 -->
+            <article class="game" data-genre="puzzle" data-input="touch mouse" data-session="long" data-pop="3" data-updated="20261116" data-len="4">
+              <a class="cover" href="/games/neon-ricochet" aria-label="NEON RICOCHET 커버 — 플레이하기">
+                <svg viewBox="0 0 126 100" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect width="126" height="100" fill="#0a1020"/>
+                  <g fill="#132036"><rect x="6" y="6" width="114" height="88"/></g>
+                  <g fill="#0d182b"><rect x="8" y="8" width="2" height="2"/><rect x="20" y="8" width="2" height="2"/><rect x="32" y="8" width="2" height="2"/></g>
+                  <g fill="#38e8ff"><rect x="6" y="6" width="114" height="2"/><rect x="6" y="92" width="114" height="2"/><rect x="6" y="6" width="2" height="88"/><rect x="118" y="6" width="2" height="88"/></g>
+                  <g fill="#38e8ff" opacity=".18"><rect x="4" y="4" width="118" height="2"/><rect x="4" y="94" width="118" height="2"/><rect x="4" y="4" width="2" height="92"/><rect x="120" y="4" width="2" height="92"/></g>
+                  <rect x="56" y="40" width="22" height="4" fill="#38e8ff"/><rect x="56" y="40" width="22" height="1" fill="#b8f6ff"/>
+                  <g shape-rendering="geometricPrecision" fill="none" stroke="#ff3b9a" stroke-width="1.2" stroke-dasharray="2 2.4" stroke-linecap="round"><polyline points="22,82 64,45 104,72 117,48 90,12"/></g>
+                  <g fill="#ffd84d"><rect x="96" y="20" width="7" height="7" transform="rotate(45 99.5 23.5)"/></g>
+                  <g fill="#ff8dcc"><rect x="28" y="20" width="7" height="7" transform="rotate(45 31.5 23.5)"/></g>
+                  <g fill="#ff8dcc" opacity=".6"><rect x="24" y="15" width="2" height="2"/><rect x="36" y="18" width="2" height="2"/><rect x="33" y="28" width="2" height="2"/></g>
+                  <g fill="#4ccce6"><rect x="48" y="62" width="7" height="7" transform="rotate(45 51.5 65.5)"/></g>
+                  <rect x="18" y="78" width="8" height="8" fill="#ff3b9a"/><rect x="19" y="79" width="3" height="3" fill="#ffc2e0"/>
+                  <rect x="16" y="76" width="12" height="12" fill="#ff3b9a" opacity=".2"/>
+                  <g fill="#edeef0"><rect x="12" y="12" width="2" height="2"/><rect x="15" y="12" width="2" height="2"/><rect x="18" y="12" width="2" height="2"/></g>
+                  <text x="113" y="88" fill="#b8f6ff" font-family="Galmuri11, monospace" font-size="5.5" text-anchor="end">STAGE 07 · BOUNCE 3</text>
+                </svg>
+                <span class="overlay"><span class="badge badge-solid"><svg class="i"><use href="#i-play"/></svg>브라우저 실행</span><span class="badge badge-solid no">NO. 003</span></span>
+              </a>
+              <div class="game-body">
+                <div class="game-title"><h3><a href="/games/neon-ricochet">NEON RICOCHET</a></h3><span class="ver">v1.0</span></div>
+                <p class="game-desc">드래그 한 번으로 조준해 벽을 튕기며 네온 타깃을 전부 깨는 반사각 퍼즐. 30스테이지, 스테이지별 최소 반사 기록.</p>
+                <p class="game-by">by <a href="/about">ocdol</a> · 2026.11 업데이트</p>
+                <div class="game-meta">
+                  <span class="badge badge-cyan">퍼즐·액션</span>
+                  <span class="badge"><svg class="i"><use href="#i-clock"/></svg>3–5분</span>
+                  <span class="inputs" aria-label="지원 입력: 터치, 마우스"><span title="터치스크린"><svg class="i"><use href="#i-phone"/></svg></span><span title="마우스"><svg class="i"><use href="#i-mouse"/></svg></span></span>
+                </div>
+                <div class="game-foot">
+                  <a class="btn btn-primary btn-sm" href="/games/neon-ricochet" data-cta><svg class="i"><use href="#i-play"/></svg>플레이</a>
+                  <a class="link-more" href="/devlog">개발 노트 <svg class="i i-sm"><use href="#i-arrow"/></svg></a>
+                </div>
+              </div>
+            </article>
+          </div>
+          <p class="empty" id="empty">조건에 맞는 게임이 없습니다. 필터를 줄여 보세요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── Articles feed ───── -->
+  <section class="section" id="articles" aria-labelledby="feed-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow"><svg class="i i-sm"><use href="#i-file"/></svg>Guides &amp; devlog</span>
+          <h2 id="feed-title">공략 · 개발 노트</h2>
+          <p>게임 수치와 설계 의도를 그대로 공개합니다. 모든 글은 실제 기획서(GDD v1.5)의 값을 기준으로 작성됩니다.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="아티클 분류" id="feed-tabs" data-cta>
+          <button class="tab" role="tab" aria-selected="true" data-cat="all">전체</button>
+          <button class="tab" role="tab" aria-selected="false" data-cat="guide">공략</button>
+          <button class="tab" role="tab" aria-selected="false" data-cat="devlog">개발 노트</button>
+          <button class="tab" role="tab" aria-selected="false" data-cat="update">업데이트</button>
+        </div>
+      </div>
+
+      <div class="feed">
+        <article class="post post-lead" data-cat="guide">
+          <div class="lead-art" aria-hidden="true">
+            <div class="gate"><i class="b"></i><i class="b"></i><i class="b"></i><span class="gap"></span><i class="b"></i><i class="b"></i><i class="b"></i></div>
+            <span class="lead-frog"></span>
+            <span class="lead-floor"></span>
+            <span class="lead-tag">SLIM <b>14×60</b><br>hitbox 10×56</span>
+          </div>
+          <div class="lead-body">
+            <div class="post-meta"><span class="badge badge-amber">공략</span><span class="read"><svg class="i i-sm"><use href="#i-clock"/></svg>5분 읽기</span><span>2026.12.09</span></div>
+            <h3><a href="/devlog#gate">좁은 틈 게이트는 ↑ 홀쭉으로: Narrow Gate 26–30px 통로를 안정적으로 지나는 법</a></h3>
+            <p>15초가 지나면 블록이 일렬로 떨어지며 좁은 통로 1~2개를 만듭니다. 기본 형태로는 몸이 걸리고, 홀쭉 형태에서만 여유가 생깁니다.</p>
+            <div class="tldr"><strong>핵심 요약</strong><ul>
+              <li>통로 폭 <code>26–30px</code> &lt; NORMAL <code>32px</code> · FLAT <code>60px</code> → 통과 불가</li>
+              <li>SLIM <code>14px</code>(히트박스 <code>10px</code>)이면 좌우 합계 <code>16–20px</code> 여유</li>
+              <li>낙하 예고 <code>0.45–0.60초</code> 동안 통로 중앙에 먼저 서고, 블록 도달 직전에 ↑ 홀드</li>
+            </ul></div>
+            <span class="post-foot">이어 읽기 <svg class="i i-sm"><use href="#i-arrow"/></svg></span>
+          </div>
+        </article>
+
+        <div class="post-list">
+          <article class="post" data-cat="guide">
+            <div class="post-meta"><span class="badge badge-amber">공략</span><span class="read"><svg class="i i-sm"><use href="#i-clock"/></svg>4분 읽기</span><span>2026.12.06</span></div>
+            <h3><a href="/devlog#flyers">저공 톱날 vs 고공 철구: 바닥 +20px · +38px 판정표</a></h3>
+            <div class="tldr"><ul>
+              <li><b style="color:var(--pink-11)">Low Flyer</b> 바닥 +20px → ↓ FLAT(<code>14px</code>)이면 <code>6px</code> 여유로 통과</li>
+              <li><b style="color:var(--cyan-11)">High Flyer</b> 35초~ · 바닥 +38px → ↑ SLIM만 피격, 홀쭉 유지 꼼수 차단</li>
+            </ul></div>
+          </article>
+          <article class="post" data-cat="devlog">
+            <div class="post-meta"><span class="badge badge-violet">개발 노트</span><span class="read"><svg class="i i-sm"><use href="#i-clock"/></svg>6분 읽기</span><span>2026.12.02</span></div>
+            <h3><a href="/devlog#spawner">0.9초 예약 스포너: 억까 없는 패턴을 보장하는 방법</a></h3>
+            <p>Narrow Gate와 Low Flyer의 도달 시점을 최소 <code>0.9초</code> 떨어뜨려, "↑로 틈 통과 → 바로 ↓로 엎드리기"가 항상 가능한 리듬만 생성합니다.</p>
+          </article>
+          <article class="post" data-cat="devlog">
+            <div class="post-meta"><span class="badge badge-violet">개발 노트</span><span class="read"><svg class="i i-sm"><use href="#i-clock"/></svg>5분 읽기</span><span>2026.11.27</span></div>
+            <h3><a href="/devlog#bgm">외부 음원 0개, Web Audio로 만든 3채널 칩튠 BGM</a></h3>
+            <p>사각파 리드 + 삼각파 베이스 + 노이즈 퍼커션의 64스텝 C장조 루프. 페이즈마다 <code>128 → 136 → 144 → 152 BPM</code>으로 빨라집니다.</p>
+          </article>
+          <article class="post" data-cat="guide">
+            <div class="post-meta"><span class="badge badge-amber">공략</span><span class="read"><svg class="i i-sm"><use href="#i-clock"/></svg>3분 읽기</span><span>2026.11.21</span></div>
+            <h3><a href="/#score">점수 공식 정리: 초당 10점 + 8px 이내 스치면 CLOSE CALL +25</a></h3>
+            <p>생존 60초면 기본 600점. 장애물당 1회 주어지는 CLOSE CALL을 노리면 같은 시간에도 점수가 크게 갈립니다.</p>
+          </article>
+          <article class="post" data-cat="update">
+            <div class="post-meta"><span class="badge badge-play">업데이트</span><span class="read"><svg class="i i-sm"><use href="#i-clock"/></svg>2분 읽기</span><span>2026.12.09</span></div>
+            <h3><a href="/devlog#v15">v1.5 릴리스 노트: ocdol.com 전환, 단일 상단 헤더, 플레이 중 오클릭 방지</a></h3>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── AD SLOT #1 (in-feed) ───── -->
+  <div class="ad-zone" aria-hidden="false">
+    <div class="wrap">
+      <aside class="ad-slot" data-ad="feed" aria-label="광고 영역 배치 가이드">
+        <span class="ad-tag">광고</span>
+        <span class="ad-label"><svg class="i"><use href="#i-dashed"/></svg>AD SLOT #1 · 반응형 디스플레이</span>
+        <span class="ad-note">아티클 피드와 가이드 사이 콘텐츠 구역. 데스크톱 728×90 / 모바일 300×250 기준. 플레이 버튼·필터·탭 등 조작부와 150px 이상 떨어뜨립니다.</span>
+        <span class="ad-meter" data-meter>측정 중…</span>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ───── Guide ───── -->
+  <section class="section guide" id="guide" aria-labelledby="guide-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow"><svg class="i i-sm"><use href="#i-book"/></svg>Play guide · NO. 001</span>
+          <h2 id="guide-title">SQUISH DODGE 플레이 가이드</h2>
+          <p>점프가 없습니다. 좌우 이동과 두 가지 변형(홀드)만으로 위에서 떨어지는 블록과 옆에서 날아오는 톱날·철구를 피합니다. 모든 패턴은 반드시 피할 수 있도록 설계되어 있습니다.</p>
+        </div>
+      </div>
+
+      <div class="guide-grid">
+        <div class="panel span-5">
+          <div class="panel-h"><svg class="i"><use href="#i-keyboard"/></svg>조작법<span class="sub">PC · 모바일</span></div>
+          <div class="panel-b">
+            <dl class="controls">
+              <div><dt><span class="kbd">←</span><span class="kbd">→</span><span class="kbd">A</span><span class="kbd">D</span></dt><dd><b>좌우 이동</b> · 누르는 동안</dd></div>
+              <div><dt><span class="kbd">↑</span><span class="kbd">W</span></dt><dd><b>홀쭉 SLIM</b> · 홀드, 떼면 복귀</dd></div>
+              <div><dt><span class="kbd">↓</span><span class="kbd">S</span></dt><dd><b>납작 FLAT</b> · 홀드, 떼면 복귀</dd></div>
+              <div><dt><span class="kbd">P</span><span class="kbd">Esc</span></dt><dd><b>일시정지</b> / 재개</dd></div>
+              <div><dt><span class="kbd">Space</span><span class="kbd">Enter</span></dt><dd><b>시작 · 재시작</b></dd></div>
+            </dl>
+            <p class="touch-note"><svg class="i"><use href="#i-phone"/></svg><span>모바일은 화면 하단 게임패드 <b>◀ ▶</b>(왼손) + <b>▲ ▼</b>(오른손). Pointer Events 멀티터치로 이동과 변형을 동시에 누를 수 있습니다. ↑↓를 함께 누르면 <b>나중에 누른 키</b>가 우선합니다.</span></p>
+          </div>
+        </div>
+
+        <div class="panel span-7">
+          <div class="panel-h"><svg class="i"><use href="#i-zap"/></svg>세 가지 형태<span class="sub">변형 전환 70ms 보간</span></div>
+          <div class="panel-b">
+            <div class="forms">
+              <div class="form">
+                <div class="form-stage"><span class="form-sprite f-normal" role="img" aria-label="NORMAL 형태 Ninja Frog 32×32"></span></div>
+                <h4>NORMAL <span class="badge">기본</span></h4>
+                <ul><li>크기 <b>32 × 32</b></li><li>히트박스 <b>28 × 28</b></li><li>속도 <b>165 px/s</b></li></ul>
+              </div>
+              <div class="form">
+                <div class="form-stage"><span class="form-sprite f-slim" role="img" aria-label="SLIM 형태 14×60으로 늘어난 Ninja Frog"></span></div>
+                <h4>SLIM <span class="badge badge-amber">↑ 홀드</span></h4>
+                <ul><li>크기 <b>14 × 60</b></li><li>히트박스 <b>10 × 56</b></li><li>속도 <b>175 px/s</b></li></ul>
+              </div>
+              <div class="form">
+                <div class="form-stage"><span class="form-sprite f-flat" role="img" aria-label="FLAT 형태 60×14로 눌린 Ninja Frog"></span></div>
+                <h4>FLAT <span class="badge badge-pink">↓ 홀드</span></h4>
+                <ul><li>크기 <b>60 × 14</b></li><li>히트박스 <b>56 × 10</b></li><li>속도 <b>115 px/s</b></li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel span-12">
+          <div class="panel-h"><svg class="i"><use href="#i-shield"/></svg>장애물 5종 공략<span class="sub">경고 예고 → 낙하/비행</span></div>
+          <div class="obstacles" role="table" aria-label="장애물 5종 공략표">
+            <div class="obs head" role="row"><span role="columnheader">스프라이트</span><span role="columnheader">장애물</span><span role="columnheader">수치</span><span role="columnheader">대응</span></div>
+            <div class="obs" role="row">
+              <span class="obs-art" role="cell"><i class="a-rock" aria-hidden="true"></i></span>
+              <div class="obs-name" role="cell"><b>단발 낙하 · Rock Head</b><span>위에서 떨어지는 돌 얼굴 블록</span><span class="badge badge-orange">0초~ · 주황 경고</span></div>
+              <div class="obs-num" role="cell">폭 <b>24–34px</b> · 높이 <b>24–30px</b><br>속도 <b>115 → 230 px/s</b></div>
+              <div class="obs-tip" role="cell"><b>← → 이동</b>으로 낙하 폭 밖으로. <code>!</code> 마커가 깜빡이는 <code>0.45–0.60초</code>가 신호입니다.</div>
+            </div>
+            <div class="obs" role="row">
+              <span class="obs-art" role="cell"><i class="a-block" aria-hidden="true"></i></span>
+              <div class="obs-name" role="cell"><b>좁은 틈 · Narrow Gate</b><span>일렬로 떨어지는 석재 블록 벽</span><span class="badge badge-orange">15초~</span></div>
+              <div class="obs-num" role="cell">안전 통로 <b>26–30px</b> × 1–2개</div>
+              <div class="obs-tip" role="cell"><b>↑ 홀쭉</b>(14px)으로 통로 통과. 기본·납작은 몸이 걸립니다.</div>
+            </div>
+            <div class="obs" role="row">
+              <span class="obs-art" role="cell"><i class="a-spike" aria-hidden="true"></i></span>
+              <div class="obs-name" role="cell"><b>대형 낙하 · Spike Head</b><span>가시 달린 거대 얼굴 블록</span><span class="badge badge-orange">25초~</span></div>
+              <div class="obs-num" role="cell">히트박스 <b>52 × 36px</b><br>느린 낙하</div>
+              <div class="obs-tip" role="cell"><b>크게 좌우 이동</b>. 느리지만 넓으니 일찍 자리를 옮기세요.</div>
+            </div>
+            <div class="obs" role="row">
+              <span class="obs-art" role="cell"><i class="a-saw" aria-hidden="true"></i></span>
+              <div class="obs-name" role="cell"><b>저공 수평 · Saw</b><span>바닥 위를 가르는 회전 톱날</span><span class="badge badge-pink">8초~ · 마젠타 #ff3b9a</span></div>
+              <div class="obs-num" role="cell">높이 <b>16px</b> · 바닥 <b>+20px</b><br>속도 <b>185 → 310 px/s</b></div>
+              <div class="obs-tip" role="cell"><b>↓ 납작</b>(14px)이면 <code>6px</code> 여유로 머리 위로 지나갑니다.</div>
+            </div>
+            <div class="obs" role="row">
+              <span class="obs-art" role="cell"><i class="a-ball" aria-hidden="true"></i></span>
+              <div class="obs-name" role="cell"><b>고공 수평 · Spiked Ball</b><span>회전하는 가시 철구</span><span class="badge badge-cyan">35초~ · 시안 #38e8ff</span></div>
+              <div class="obs-num" role="cell">높이 <b>16px</b> · 바닥 <b>+38px</b></div>
+              <div class="obs-tip" role="cell"><b>기본·납작 유지</b>. ↑ 홀쭉(60px)일 때만 머리에 맞습니다.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AD SLOT #2 (in-article) -->
+      <aside class="ad-slot in-article" data-ad="article" aria-label="광고 영역 배치 가이드">
+        <span class="ad-tag">광고</span>
+        <span class="ad-label"><svg class="i"><use href="#i-dashed"/></svg>AD SLOT #2 · 인아티클</span>
+        <span class="ad-note">가이드 본문 중간(장애물 공략과 페이즈 설명 사이). 게임 캔버스·플레이 CTA가 없는 읽기 구역에만 배치합니다.</span>
+        <span class="ad-meter" data-meter>측정 중…</span>
+      </aside>
+
+      <div class="guide-grid" style="margin-top:20px">
+        <div class="panel span-12">
+          <div class="panel-h"><svg class="i"><use href="#i-timer"/></svg>난이도 페이즈<span class="sub">무한 생존 · BGM 템포 연동</span></div>
+          <div class="phases">
+            <div class="phase"><div class="bar"><i style="width:25%"></i></div><span class="t">0 – 15초</span><h4>Phase 1 · 워밍업</h4><p>단발 낙하 위주, 8초에 첫 Low Flyer.</p><span class="bpm"><svg class="i i-sm"><use href="#i-music"/></svg>128 BPM</span></div>
+            <div class="phase"><div class="bar"><i style="width:50%"></i></div><span class="t">15 – 35초</span><h4>Phase 2 · 변형 본격화</h4><p>Narrow Gate·Heavy 해금, 수평 미사일 증가.</p><span class="bpm"><svg class="i i-sm"><use href="#i-music"/></svg>136 BPM</span></div>
+            <div class="phase"><div class="bar"><i style="width:75%"></i></div><span class="t">35 – 60초</span><h4>Phase 3 · 리듬 콤보</h4><p>High Flyer 해금, 낙하+수평 교차 패턴.</p><span class="bpm"><svg class="i i-sm"><use href="#i-music"/></svg>144 BPM</span></div>
+            <div class="phase"><div class="bar"><i style="width:100%"></i></div><span class="t">60초 ~</span><h4>Phase 4 · 엔들리스</h4><p>속도·빈도가 플레이 가능한 상한까지 완만히 상승.</p><span class="bpm"><svg class="i i-sm"><use href="#i-music"/></svg>152 BPM</span></div>
+          </div>
+        </div>
+        <div class="panel span-12" id="score">
+          <div class="panel-h"><svg class="i"><use href="#i-zap"/></svg>점수 &amp; 기록</div>
+          <div class="panel-b">
+            <div class="score">
+              <div><b>10<small> 점/초</small></b><span>생존 시간에 비례해 실시간 누적</span></div>
+              <div><b>+25<small> CLOSE CALL</small></b><span>히트박스 8px 이내로 스치면 장애물당 1회</span></div>
+              <div><b>BEST<small> localStorage</small></b><span>최고 점수·최장 생존 시간을 기기에만 저장</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── Creator + FAQ ───── -->
+  <section class="section" aria-labelledby="maker-title">
+    <div class="wrap duo">
+      <div class="panel">
+        <div class="panel-h"><svg class="i"><use href="#i-user"/></svg><span id="maker-title">만든 사람 · 업데이트 기록</span></div>
+        <div class="panel-b">
+          <div class="maker">
+            <span class="avatar" aria-hidden="true"></span>
+            <div>
+              <h3>ocdol · POCKET ARCADE</h3>
+              <p>Vite + TypeScript + Canvas 2D + Web Audio로 런타임 외부 의존성 없이 만드는 1인 웹 아케이드. 에셋은 CC0, 폰트는 SIL OFL만 사용합니다.</p>
+              <div class="maker-links">
+                <a class="btn btn-outline btn-sm" href="/about">소개</a>
+                <a class="btn btn-outline btn-sm" href="/devlog">개발 노트 전체</a>
+                <a class="btn btn-ghost btn-sm" href="/contact"><svg class="i"><use href="#i-mail"/></svg>문의</a>
+              </div>
+            </div>
+          </div>
+          <ol class="changelog" aria-label="SQUISH DODGE 버전 기록">
+            <li><b>v1.5</b><span>ocdol.com 전환, /contact·개인정보처리방침 보강, 플레이 중 상단 메뉴 오클릭 방지</span></li>
+            <li><b>v1.4</b><span>정적 플레이 가이드, FAQ·개발 노트·소개·약관 페이지</span></li>
+            <li><b>v1.3</b><span>코드 생성 칩튠 BGM, 페이즈별 템포, 개별 사운드 설정</span></li>
+            <li><b>v1.2</b><span>기록 공유(SHARE), 환경 설정, 파비콘·OG 카드</span></li>
+            <li><b>v1.1</b><span>Pixel Adventure 1 스프라이트 + Galmuri 픽셀 폰트</span></li>
+            <li><b>v1.0</b><span>이동·변형·5종 장애물·점수·로컬 기록 MVP</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="panel faq">
+        <div class="panel-h"><svg class="i"><use href="#i-info"/></svg>자주 묻는 질문<a class="link-more" style="margin-left:auto;font-weight:400" href="/faq">전체 보기 <svg class="i i-sm"><use href="#i-arrow"/></svg></a></div>
+        <details open><summary>점프 버튼 없이 어떻게 피하나요?<svg class="i"><use href="#i-chevron"/></svg></summary><p>↑를 누르고 있으면 홀쭉(14×60), ↓를 누르고 있으면 납작(60×14)해집니다. 위에서 떨어지는 좁은 틈은 홀쭉, 옆에서 오는 저공 톱날은 납작으로 피합니다.</p></details>
+        <details><summary>피할 수 없는 패턴이 동시에 나오나요?<svg class="i"><use href="#i-chevron"/></svg></summary><p>아니요. 좁은 틈 게이트와 저공 톱날은 도달 시점이 최소 0.9초 벌어지도록 예약 스포너가 조정합니다. 모든 장애물은 0.45초 이상 미리 경고됩니다.</p></details>
+        <details><summary>기록은 어디에 저장되나요?<svg class="i"><use href="#i-chevron"/></svg></summary><p>최고 점수·생존 시간·설정은 브라우저 localStorage에만 저장되며 서버로 전송되지 않습니다. 환경 설정에서 2단계 확인 후 초기화할 수 있습니다.</p></details>
+        <details><summary>모바일에서도 되나요?<svg class="i"><use href="#i-chevron"/></svg></summary><p>네. 터치 기기에서는 화면 하단에 게임패드가 나타나며, 왼손 이동과 오른손 변형을 동시에 누를 수 있습니다. 최신 Chrome·Safari·Edge·Firefox를 지원합니다.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">POCKET ARCADE</span></a>
+        <p>설치 없이 브라우저에서 즐기는 작은 아케이드 게임과 그 제작 기록. 게임 에셋 Pixel Adventure 1 by Pixel Frog (CC0) · 폰트 Galmuri, Noto Sans KR, IBM Plex Mono (SIL OFL 1.1) · 아이콘 Lucide (ISC).</p>
+      </div>
+      <nav class="foot-nav" aria-label="사이트 링크">
+        <a href="/">홈</a>
+        <a href="/faq">FAQ</a>
+        <a href="/devlog">개발 노트</a>
+        <a href="/about">소개</a>
+        <a href="/contact">문의</a>
+        <a href="/privacy">개인정보처리방침</a>
+        <a href="/terms">이용약관</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 ocdol · POCKET ARCADE · contact@ocdol.com</span>
+      <span class="verify" id="verify">레이아웃 검증 중…</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+
+  /* 1) terrain.png(CC0)의 잔디 타일(112,0 · 16×48)을 잘라 반복 바닥 텍스처로 사용 — 실패 시 CSS 그라디언트 폴백 */
+  try {
+    var src = getComputedStyle(root).getPropertyValue("--img-terrain").trim().replace(/^url\(["']?|["']?\)$/g, "");
+    var t = new Image();
+    t.onload = function () {
+      try {
+        var c = document.createElement("canvas"); c.width = 16; c.height = 48;
+        var x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+        x.drawImage(t, 112, 0, 16, 48, 0, 0, 16, 48);
+        root.style.setProperty("--ground-tile", "url(" + c.toDataURL() + ")");
+      } catch (e) {}
+    };
+    t.src = src;
+  } catch (e) {}
+
+  /* 2) 디렉터리 필터 + 정렬 (itch.io 패턴의 경량 재해석) */
+  var grid = document.getElementById("game-grid");
+  var cards = Array.prototype.slice.call(grid.querySelectorAll(".game"));
+  var countEl = document.getElementById("result-count");
+  var emptyEl = document.getElementById("empty");
+  var sortKey = "popular";
+  function val(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : "all"; }
+  function inputs() { return Array.prototype.slice.call(document.querySelectorAll('input[name="input"]:checked')).map(function (i) { return i.value; }); }
+  function apply() {
+    var g = val("genre"), s = val("session"), ins = inputs(), shown = 0;
+    cards.forEach(function (c) {
+      var ok = (g === "all" || c.dataset.genre === g) && (s === "all" || c.dataset.session === s) &&
+        ins.every(function (k) { return c.dataset.input.split(" ").indexOf(k) > -1; });
+      c.hidden = !ok; if (ok) shown++;
+    });
+    var sorted = cards.slice().sort(function (a, b) {
+      if (sortKey === "new") return b.dataset.updated - a.dataset.updated;
+      if (sortKey === "short") return a.dataset.len - b.dataset.len;
+      return a.dataset.pop - b.dataset.pop;
+    });
+    sorted.forEach(function (c) { grid.appendChild(c); });
+    countEl.textContent = shown + "개 게임";
+    emptyEl.classList.toggle("show", shown === 0);
+    measure();
+  }
+  document.querySelectorAll(".filters input").forEach(function (i) { i.addEventListener("change", apply); });
+  document.querySelector("[data-reset]").addEventListener("click", function () {
+    document.querySelectorAll('.filters input[type="checkbox"]').forEach(function (i) { i.checked = false; });
+    document.querySelectorAll('.filters input[value="all"]').forEach(function (i) { i.checked = true; });
+    apply();
+  });
+  function bindTabs(list, attr, cb) {
+    var tabs = list.querySelectorAll(".tab");
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        tabs.forEach(function (x) { x.setAttribute("aria-selected", x === tab ? "true" : "false"); });
+        cb(tab.getAttribute(attr));
+      });
+    });
+  }
+  bindTabs(document.querySelector('.toolbar [role="tablist"]'), "data-sort", function (k) { sortKey = k; apply(); });
+
+  /* 3) 아티클 탭 */
+  var posts = document.querySelectorAll(".feed .post");
+  bindTabs(document.getElementById("feed-tabs"), "data-cat", function (cat) {
+    posts.forEach(function (p) { p.hidden = !(cat === "all" || p.dataset.cat === cat); });
+    measure();
+  });
+
+  /* 4) 헤더 검색: 게임·아티클 제목 단순 필터 (Enter 시 디렉터리로 이동) */
+  var q = document.getElementById("q");
+  if (q) q.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    var term = q.value.trim().toLowerCase();
+    cards.forEach(function (c) { if (term) c.hidden = c.textContent.toLowerCase().indexOf(term) < 0; });
+    if (!term) apply(); else { var n = cards.filter(function (c) { return !c.hidden; }).length; countEl.textContent = n + "개 게임 · \"" + q.value.trim() + "\""; emptyEl.classList.toggle("show", n === 0); }
+    document.getElementById("games").scrollIntoView();
+  });
+
+  /* 5) 애드센스 배치 검증: AD SLOT ↔ 플레이 CTA·조작부([data-cta]) 최소 거리, 가로 오버플로 */
+  function rectGap(a, b) {
+    var dx = Math.max(0, Math.max(a.left, b.left) - Math.min(a.right, b.right));
+    var dy = Math.max(0, Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom));
+    return Math.round(Math.sqrt(dx * dx + dy * dy));
+  }
+  function measure() {
+    var ctas = Array.prototype.slice.call(document.querySelectorAll("[data-cta]")).filter(function (el) { return el.getClientRects().length; });
+    var minAll = Infinity;
+    document.querySelectorAll(".ad-slot").forEach(function (slot) {
+      var r = slot.getBoundingClientRect(), min = Infinity;
+      ctas.forEach(function (c) { min = Math.min(min, rectGap(r, c.getBoundingClientRect())); });
+      minAll = Math.min(minAll, min);
+      var m = slot.querySelector("[data-meter]");
+      if (m) { m.textContent = "가장 가까운 CTA·조작부까지 " + min + "px " + (min >= 150 ? "✓ (기준 150px+)" : "✕ 150px 미만"); m.classList.toggle("bad", min < 150); }
+    });
+    var over = Math.max(0, root.scrollWidth - root.clientWidth);
+    var v = document.getElementById("verify");
+    if (v) v.textContent = "검증 · 뷰포트 " + root.clientWidth + "px · 가로 오버플로 " + over + "px · 광고↔CTA 최소 " + minAll + "px";
+    root.dataset.overflow = over; root.dataset.adMin = minAll;
+  }
+  window.addEventListener("resize", measure);
+  window.addEventListener("load", measure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  apply();
+})();
+</script>
+</body>
+</html>
